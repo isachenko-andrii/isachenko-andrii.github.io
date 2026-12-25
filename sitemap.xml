@@ -464,5 +464,71 @@
     <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-10-28-data-analyst-skills-portfolio-2026-ua.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-10-28-data-analyst-skills-portfolio-2026.html"/>
   </url>
+
+  <!-- Стаття 19 EN -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html"/>
+  </url>
+
+  <!-- Стаття 19 UA -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b-ua.html</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html"/>
+  </url>
+
+  <!-- Стаття 20 EN -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html"/>
+  </url>
+
+  <!-- Стаття 20 UA -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline-ua.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html"/>
+  </url>
+
+  <!-- Стаття 21 EN -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html"/>
+  </url>
+
+  <!-- Стаття 21 UA -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics-ua.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html"/>
+  </url>
   
 </urlset>
