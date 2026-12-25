@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>DuckDB and Parquet on a Modest Laptop 2026: Analyze Millions of Rows Without a Server | Isachenko Andrii</title>
+  <meta name="description" content="Analyze 10 million rows on a weak laptop with DuckDB and Parquet: query CSV directly, convert once, set memory limits — measured on 1 vCPU, 3 GB RAM.">
+  <meta name="keywords" content="DuckDB, Parquet, analytics on laptop, larger than memory, read_csv, memory_limit, CSV to Parquet, pandas memory usage, DuckDB vs pandas, data analyst, DuckDB 2.0">
+  <meta name="author" content="Isachenko Andrii">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html">
+  <link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html">
+  <link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics-ua.html">
+  <link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html">
+
+  <meta property="og:type"                content="article">
+  <meta property="og:url"                 content="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html">
+  <meta property="og:title"               content="DuckDB and Parquet on a Modest Laptop 2026">
+  <meta property="og:description"         content="Query CSV directly, convert to Parquet (4.4× smaller) and set memory limits: measured DuckDB vs pandas results on a 1 vCPU, 3 GB RAM machine.">
+  <meta property="og:image"               content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta property="og:image:alt"           content="Andrii Isachenko, data analyst — portrait photo">
+  <meta property="og:image:width"         content="1200">
+  <meta property="og:image:height"        content="630">
+  <meta property="og:locale"              content="en_US">
+  <meta property="article:published_time" content="2026-11-28T00:00:00Z">
+  <meta property="article:modified_time"  content="2026-11-28T00:00:00Z">
+  <meta property="article:author"         content="Isachenko Andrii">
+  <meta property="article:section"        content="SQL">
+  <meta property="article:tag" content="DuckDB">
+  <meta property="article:tag" content="Parquet">
+  <meta property="article:tag" content="pandas">
+  <meta property="article:tag" content="Larger-than-memory">
+  <meta property="article:tag" content="SQL">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="DuckDB and Parquet on a Modest Laptop 2026">
+  <meta name="twitter:description" content="Query CSV directly, convert to Parquet (4.4× smaller) and set memory limits: measured DuckDB vs pandas results on a 1 vCPU, 3 GB RAM machine.">
+  <meta name="twitter:image"       content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta name="twitter:image:alt"   content="Andrii Isachenko, data analyst — portrait photo">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html"
+      },
+      "headline": "DuckDB and Parquet on a Modest Laptop 2026: Analyze Millions of Rows Without a Server",
+      "description": "Analyze 10 million rows on a weak laptop with DuckDB and Parquet: query CSV directly, convert once, set memory limits — measured on 1 vCPU, 3 GB RAM.",
+      "inLanguage": "en",
+      "datePublished": "2026-11-28T00:00:00Z",
+      "dateModified": "2026-11-28T00:00:00Z",
+      "author": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "keywords": "DuckDB, Parquet, analytics on laptop, larger than memory, read_csv, memory_limit, CSV to Parquet, pandas memory usage, DuckDB vs pandas, data analyst, DuckDB 2.0",
+      "articleSection": "SQL",
+      "wordCount": 1613,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "DuckDB"
+        },
+        {
+          "@type": "Thing",
+          "name": "Parquet file format"
+        },
+        {
+          "@type": "Thing",
+          "name": "Analytics on a laptop"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://isachenko-andrii.github.io/articles/index.html",
+        "name": "Isachenko Andrii — Articles"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".article-title",
+          ".takeaways"
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://isachenko-andrii.github.io/#person",
+      "name": "Andrii Isachenko",
+      "alternateName": [
+        "Ісаченко Андрій",
+        "Isachenko Andrii"
+      ],
+      "url": "https://isachenko-andrii.github.io",
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "jobTitle": "Data Analyst",
+      "nationality": {
+        "@type": "Country",
+        "name": "Ukraine"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/isachenko-andrii/",
+        "https://github.com/isachenko-andrii",
+        "https://t.me/isachenko_andrii"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://isachenko-andrii.github.io/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://isachenko-andrii.github.io/articles/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "DuckDB on a Laptop 2026",
+          "item": "https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can DuckDB handle files bigger than my RAM?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Often, yes: DuckDB's operators can spill intermediate data to a temporary directory, as shown by sorting 10 million rows under a 256 MB limit. It is not guaranteed for every query plan, so set memory_limit and temp_directory and test on your own data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is DuckDB faster than pandas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For aggregations, filters and joins on large files it is usually faster and far lighter on memory, because it processes data in chunks and in parallel. For small data, or when you need pandas-specific code, pandas remains perfectly good."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why convert CSV to Parquet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Parquet is columnar and compressed: in our test the file was 4.4 times smaller, and queries read only the columns they need. It also stores column types, so you avoid re-detecting them on every read."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is DuckDB a replacement for PostgreSQL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. DuckDB is an embedded analytical database for single-user analysis of files and local data. PostgreSQL is a client-server database designed for many concurrent users and transactional workloads."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#0563bb; --primary-dark:#0352a0; --text:#2c3e50; --text-light:#666; --border:#e8ecf0; --bg-light:#f8fafc; --tag-bg:#e8f0fb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins',sans-serif; color:var(--text); background:#fff; line-height:1.7; overflow-x:hidden; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-left { display:flex; align-items:center; gap:16px; }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:14px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid var(--primary); transition:all 0.2s; white-space:nowrap; }
+    .back-btn:hover { background:var(--primary); color:#fff; }
+    .breadcrumbs { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-light); }
+    .breadcrumbs a { color:var(--primary); text-decoration:none; }
+    .breadcrumbs a:hover { text-decoration:underline; }
+    .breadcrumbs .sep { color:#ccc; }
+    .breadcrumbs .current { color:var(--text-light); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .top-bar-right { display:flex; align-items:center; gap:4px; }
+    .lang-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 10px; border-radius:14px; border:1.5px solid #0563bb; font-size:12px; font-weight:700; letter-spacing:0.4px; text-decoration:none; transition:all 0.2s; color:#0563bb; background:transparent; }
+    .lang-btn:hover { background:#e8f0fb; }
+    .lang-btn.active { background:#0563bb; color:#fff; cursor:default; pointer-events:none; }
+    .article-hero { width:100%; overflow:hidden; background:linear-gradient(135deg,#e8f0fb 0%,#cfe0f7 100%); }
+    .article-hero-placeholder { height:320px; display:flex; align-items:center; justify-content:center; }
+    .article-hero-placeholder i { font-size:90px; color:var(--primary); opacity:0.2; }
+    .article-wrapper { max-width:760px; margin:0 auto; padding:48px 24px 80px; overflow-x:hidden; }
+    .article-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .tag { background:var(--primary); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-secondary { background:var(--tag-bg); color:var(--primary); }
+    .meta-date,.meta-read { font-size:13px; color:var(--text-light); display:flex; align-items:center; gap:5px; }
+    .meta-read { margin-left:auto; }
+    .meta-date i,.meta-read i { color:var(--primary); }
+    .article-title { font-family:'Raleway',sans-serif; font-size:clamp(24px,4vw,38px); font-weight:700; line-height:1.25; color:var(--text); margin-bottom:16px; }
+    .article-subtitle { font-size:17px; color:var(--text-light); font-weight:400; line-height:1.6; margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .author-block { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:var(--bg-light); border-radius:10px; border-left:3px solid var(--primary); }
+    .author-avatar { width:48px; height:48px; border-radius:50%; flex-shrink:0; overflow:hidden; }
+    .author-avatar img { width:100%; height:100%; object-fit:cover; }
+    .author-info { flex:1; }
+    .author-name { font-weight:600; font-size:15px; }
+    .author-role { font-size:13px; color:var(--text-light); }
+    .author-links { display:flex; gap:10px; }
+    .author-links a { color:var(--text-light); font-size:16px; transition:color 0.2s; }
+    .author-links a:hover { color:var(--primary); }
+    .toc { background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:0 0 40px; }
+    .toc h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    .toc ol { margin:0 0 0 16px; }
+    .toc li { font-size:14px; margin-bottom:6px; }
+    .toc a { color:var(--primary); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .article-content h2 { font-family:'Raleway',sans-serif; font-size:24px; font-weight:700; color:var(--text); margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--tag-bg); }
+    .article-content h3 { font-size:19px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+    .article-content p { font-size:16px; color:#444; line-height:1.8; margin-bottom:18px; }
+    .article-content ul,.article-content ol { margin:0 0 18px 20px; }
+    .article-content li { font-size:16px; color:#444; line-height:1.8; margin-bottom:6px; }
+    .article-content strong { color:var(--text); }
+    .highlight-box { background:var(--bg-light); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; }
+    .highlight-box p { margin:0; color:var(--text); font-style:italic; }
+    .tip-box { background:#f0fdf4; border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#166534; }
+    .warn-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#92400e; }
+    .article-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; overflow-x:auto; display:block; }
+    .article-content th { background:var(--primary); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .article-content td { padding:9px 14px; border-bottom:1px solid var(--border); color:#444; }
+    .article-content tr:nth-child(even) td { background:var(--bg-light); }
+    .article-content code { background:#f0f4f8; color:var(--primary-dark); padding:2px 7px; border-radius:4px; font-size:14px; font-family:'Courier New',monospace; }
+    .article-tags { display:flex; flex-wrap:wrap; gap:8px; margin:40px 0 32px; padding-top:32px; border-top:1px solid var(--border); }
+    .article-tags span { font-size:12px; color:var(--text-light); align-self:center; font-weight:500; }
+    .article-tags a { background:var(--tag-bg); color:var(--primary); font-size:13px; font-weight:500; padding:4px 12px; border-radius:20px; text-decoration:none; transition:all 0.2s; }
+    .article-tags a:hover { background:var(--primary); color:#fff; }
+    .article-nav { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px; }
+    .article-nav a { display:flex; flex-direction:column; gap:4px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:all 0.2s; }
+    .article-nav a:hover { border-color:var(--primary); background:var(--bg-light); }
+    .article-nav a.next { text-align:right; }
+    .article-nav .nav-label { font-size:11px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; display:flex; align-items:center; gap:5px; }
+    .article-nav a.next .nav-label { justify-content:flex-end; }
+    .article-nav .nav-title { font-size:14px; font-weight:600; color:var(--primary); line-height:1.4; }
+    .article-footer { background:#f8fafc; border-top:1px solid #e8ecf0; padding:40px 24px 32px; text-align:center; }
+    .footer-social { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
+    .footer-social a { width:42px; height:42px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; text-decoration:none; transition:all 0.25s; }
+    .footer-social a:hover { background:#0352a0; transform:translateY(-3px); }
+    .footer-copy { font-size:13px; color:#666; line-height:2; }
+    .footer-copy a { color:#0563bb; text-decoration:none; }
+    .back-to-main { margin-top:22px; }
+    .back-to-main a { display:inline-flex; align-items:center; gap:8px; color:#0563bb; text-decoration:none; font-weight:500; font-size:15px; border:1px solid #e8ecf0; padding:10px 24px; border-radius:25px; transition:all 0.2s; background:#fff; }
+    .back-to-main a:hover { background:#0563bb; color:#fff; border-color:#0563bb; }
+    #scrollTopBtn { position:fixed; bottom:28px; right:24px; z-index:999; width:44px; height:44px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; box-shadow:0 4px 16px rgba(5,99,187,0.4); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; }
+    #scrollTopBtn.visible { opacity:1; pointer-events:auto; }
+    #scrollTopBtn:hover { background:#0352a0; transform:translateY(-3px); }
+    @media (max-width:600px) { .top-bar{padding:0 16px;} .breadcrumbs{display:none;} .article-wrapper{padding:32px 16px 60px;} .article-nav{grid-template-columns:1fr;} .article-nav a.next{text-align:left;} .article-nav a.next .nav-label{justify-content:flex-start;} .author-links{display:none;} #scrollTopBtn{bottom:18px;right:14px;width:40px;height:40px;font-size:20px;} }
+  
+    pre { background:#1e2a3a; color:#e2e8f0; border-radius:10px; padding:20px 22px; margin:24px 0; overflow-x:auto; font-size:13px; font-family:'Courier New',monospace; line-height:1.7; white-space:pre; -webkit-overflow-scrolling:touch; }
+    .article-content pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+    .article-content ul.related { list-style:none; margin-left:0; }
+    .article-content ul.related li { margin-bottom:10px; }
+    .article-content ul.related a { color:var(--primary); text-decoration:none; font-weight:500; }
+    .article-content ul.related a:hover { text-decoration:underline; }
+    .tip-box.takeaways ul { margin:8px 0 0 18px; }
+    .tip-box.takeaways li { font-size:15px; color:#166534; margin-bottom:4px; }
+    .tip-box.takeaways strong { color:#14532d; }
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E01F5VDKVM"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-E01F5VDKVM');</script>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-bar-left">
+    <a href="index.html" class="back-btn"><i class="bi bi-arrow-left"></i> Back</a>
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="index.html">Blog</a><span class="sep">›</span>
+      <a href="index.html">Articles</a><span class="sep">›</span>
+      <span class="current">DuckDB on a Laptop 2026</span>
+    </nav>
+  </div>
+  <div class="top-bar-right">
+    <a href="2026-11-28-duckdb-parquet-laptop-analytics.html" class="lang-btn active" aria-current="page" title="English">EN</a>
+    <a href="2026-11-28-duckdb-parquet-laptop-analytics-ua.html" class="lang-btn" title="Українська">UA</a>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <div class="article-hero-placeholder"><i class="bi bi-database"></i></div>
+</div>
+
+<main class="article-wrapper">
+
+  <div class="article-meta">
+    <span class="tag">DuckDB</span>
+    <span class="tag tag-secondary">Parquet</span>
+    <span class="tag tag-secondary">Python</span>
+    <span class="meta-date"><i class="bi bi-calendar3"></i> <time datetime="2026-11-28">2026-11-28</time></span>
+    <span class="meta-read"><i class="bi bi-clock"></i> 10 min</span>
+  </div>
+
+  <h1 class="article-title">DuckDB and Parquet on a Modest Laptop 2026: Analyze Millions of Rows Without a Server</h1>
+  <p class="article-subtitle">When a CSV file is bigger than your patience — or your RAM — most analysts reach for a server or a bigger machine. In 2026 there is a lighter option: DuckDB, an in-process analytical database, together with Parquet, a compressed columnar file format. They let an ordinary laptop analyze tens of millions of rows in plain SQL. Here is how, with numbers measured on a deliberately weak test machine.</p>
+
+  <div class="author-block">
+    <div class="author-avatar"><img src="../assets/img/profile-img.webp" alt="Isachenko Andrii"></div>
+    <div class="author-info">
+      <div class="author-name">Isachenko Andrii</div>
+      <div class="author-role">Data Analyst · Open to work</div>
+    </div>
+    <div class="author-links">
+      <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>
+      <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener"><i class="bi bi-github"></i></a>
+      <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a>
+    </div>
+  </div>
+
+  <div class="tip-box takeaways"><strong>Key takeaways</strong><ul><li><strong>DuckDB queries CSV and Parquet files directly with SQL</strong> — no server, no import step — and processes data in chunks instead of loading whole files into memory.</li><li>In a test on synthetic data (10 million rows, 1 vCPU, 3 GB RAM), a full pandas read peaked at about <strong>1.2 GB</strong>; DuckDB answered the same aggregation from the CSV at about <strong>0.13 GB</strong>, and from Parquet in roughly <strong>0.2 seconds</strong>.</li><li>Converting CSV → Parquet (zstd) shrank the file from <strong>436 MB to 99 MB</strong> (4.4× smaller) and made queries faster, because only the needed columns are read.</li><li>On small machines set <code>memory_limit</code>, <code>temp_directory</code> and <code>preserve_insertion_order = false</code> — and remember that the limit is a target, not a hard cap, so leave headroom.</li><li>DuckDB 2.0 (a long-term-support release) came out on 21 October 2026; the examples here were run on DuckDB 2.0.1.</li></ul></div>
+
+  <div class="toc">
+    <h4>📋 Table of Contents</h4>
+    <ol>
+      <li><a href="#why">Why a Weak Laptop Struggles With Big CSV Files</a></li>
+      <li><a href="#start">First Queries: CSV Directly, Then Parquet</a></li>
+      <li><a href="#numbers">What We Measured</a></li>
+      <li><a href="#memory">Memory Settings for Small Machines</a></li>
+      <li><a href="#patterns">Useful Patterns: Partitions and CSV Type Control</a></li>
+      <li><a href="#when">When DuckDB Is Not the Right Tool</a></li>
+      <li><a href="#faq">Frequently asked questions</a></li>
+      <li><a href="#related">Related reading</a></li>
+    </ol>
+  </div>
+
+  <article class="article-content">
+
+
+  <h2 id="why">Why a Weak Laptop Struggles With Big CSV Files</h2>
+  <p>The classic <code>pandas.read_csv</code> workflow loads the entire file into RAM before you can filter or aggregate anything. A 436 MB CSV with 10 million rows becomes more than 1 GB of Python objects — and a file ten times larger simply will not fit on a laptop with 8 GB.</p>
+  <p><strong>DuckDB</strong> is an analytical database that runs inside your Python process (or command line), reads files in chunks and supports out-of-core processing, so many sorts, joins and aggregations can spill to disk instead of failing. <strong>Parquet</strong> stores data by column with compression and column statistics, so a query reads only the columns it needs and can skip blocks that cannot match a filter. Together they replace a server for most single-user analytics.</p>
+
+  <h2 id="start">First Queries: CSV Directly, Then Parquet</h2>
+  <p>Install with <code>pip install duckdb</code> and run a query straight against the file — there is no import step:</p>
+  <pre><code>import duckdb
+
+con = duckdb.connect()                                  # in-memory: nothing to install or configure
+con.execute(&quot;SET memory_limit = &#x27;1GB&#x27;&quot;)                 # be explicit on a small machine
+con.execute(&quot;SET preserve_insertion_order = false&quot;)     # lowers memory use for big imports/exports
+
+# 1) query the CSV directly - no import step
+con.sql(&quot;&quot;&quot;SELECT category, round(sum(quantity * unit_price)) AS revenue
+           FROM &#x27;orders.csv&#x27; GROUP BY 1 ORDER BY revenue DESC LIMIT 3&quot;&quot;&quot;).show()
+
+# 2) convert once to Parquet: columnar, compressed, typed
+con.execute(&quot;COPY (SELECT * FROM &#x27;orders.csv&#x27;) TO &#x27;orders.parquet&#x27; (FORMAT parquet, COMPRESSION zstd)&quot;)
+
+# 3) query the Parquet file and hand a small result to pandas
+df = con.sql(&quot;&quot;&quot;SELECT customer_id, round(sum(quantity * unit_price)) AS revenue
+                FROM &#x27;orders.parquet&#x27; GROUP BY 1 ORDER BY 2 DESC LIMIT 3&quot;&quot;&quot;).df()
+print(df)</code></pre>
+  <p>The CSV is parsed on the fly with automatic type detection, the Parquet file is written once, and later queries use the fast format. Pass only small results (a top-10 list, a monthly summary) to pandas or a chart library — never the raw 10 million rows.</p>
+
+  <h2 id="numbers">What We Measured</h2>
+  <p>To make the comparison reproducible, the data is synthetic: 10 million orders with customer, date, category, country, quantity and price. This script generates the exact file used below (about 436 MB):</p>
+  <pre><code>import duckdb
+
+con = duckdb.connect()
+con.execute(&quot;SELECT setseed(0.42)&quot;)
+con.execute(&quot;&quot;&quot;
+COPY (
+  SELECT
+    i                                                            AS order_id,
+    CAST(1 + floor(random() * 500000) AS INTEGER)                AS customer_id,
+    DATE &#x27;2024-01-01&#x27; + CAST(floor(random() * 1000) AS INTEGER)  AS order_date,
+    ([&#x27;Home&#x27;,&#x27;Garden&#x27;,&#x27;Toys&#x27;,&#x27;Sports&#x27;,&#x27;Books&#x27;,&#x27;Beauty&#x27;,&#x27;Pets&#x27;,&#x27;Office&#x27;])[1 + CAST(floor(random() * 8) AS INTEGER)] AS category,
+    ([&#x27;UA&#x27;,&#x27;PL&#x27;,&#x27;DE&#x27;,&#x27;CZ&#x27;,&#x27;RO&#x27;])[1 + CAST(floor(random() * 5) AS INTEGER)] AS country,
+    CAST(1 + floor(random() * 5) AS INTEGER)                     AS quantity,
+    CAST(5 + random() * 495 AS DECIMAL(10,2))                    AS unit_price
+  FROM range(10000000) t(i)
+) TO &#x27;orders.csv&#x27; (HEADER, DELIMITER &#x27;,&#x27;)
+&quot;&quot;&quot;)</code></pre>
+  <p>All tests ran on a small virtual machine with <strong>1 vCPU and 3 GB of RAM</strong>, with DuckDB 2.0.1 and pandas 3.0. The task was a typical one: total revenue (<code>quantity × unit_price</code>) by category.</p>
+  <table>
+    <tr><th>Task</th><th>Time</th><th>Peak memory</th></tr>
+    <tr><td>pandas: <code>read_csv</code> of all columns, then group by</td><td>≈ 6–7 s</td><td>≈ 1.2 GB</td></tr>
+    <tr><td>pandas: read only 3 needed columns, then group by</td><td>≈ 3 s</td><td>≈ 0.55–0.75 GB</td></tr>
+    <tr><td>DuckDB: same aggregation directly on the CSV</td><td>≈ 2–4 s</td><td>≈ 0.13 GB</td></tr>
+    <tr><td>DuckDB: convert CSV to Parquet (zstd)</td><td>≈ 4 s</td><td>≈ 0.15 GB</td></tr>
+    <tr><td>DuckDB: same aggregation on Parquet</td><td>≈ 0.2 s</td><td>≈ 0.07 GB</td></tr>
+    <tr><td>DuckDB on Parquet: top 3 customers by revenue (500,000 groups)</td><td>≈ 0.6 s</td><td>≈ 0.10 GB</td></tr>
+    <tr><td>DuckDB on Parquet: monthly order count for one country</td><td>≈ 0.2 s</td><td>≈ 0.07 GB</td></tr>
+  </table>
+  <table>
+    <tr><th>File</th><th>Size</th></tr>
+    <tr><td>orders.csv</td><td>436 MB</td></tr>
+    <tr><td>orders.parquet (zstd)</td><td>99 MB — about 4.4× smaller</td></tr>
+  </table>
+  <div class="warn-box">⚠️ These are single runs on one synthetic dataset, with files already in the operating system's cache, and timings varied between runs (the CSV aggregation took between about 2 and 4 seconds). Treat the ratios as meaningful and the exact numbers as illustrative — and run the script on your own machine.</div>
+  <p>Two lessons stand out. First, <strong>the memory difference is larger than the speed difference</strong>: on a laptop with 8 GB, 1.2 GB for a single file is a real cost, 0.13 GB is not. Second, <strong>the Parquet step pays for itself</strong> as soon as you query the data more than a couple of times.</p>
+
+  <h2 id="memory">Memory Settings for Small Machines</h2>
+  <p>DuckDB uses a large share of available RAM by default. On a shared laptop, set explicit limits:</p>
+  <ul>
+    <li><code>memory_limit</code> — the target for DuckDB's memory use (for example <code>'1GB'</code>).</li>
+    <li><code>temp_directory</code> — where intermediate data is spilled when a query needs more than the limit.</li>
+    <li><code>preserve_insertion_order = false</code> — lets DuckDB process large imports and exports with less memory.</li>
+    <li><code>threads</code> — fewer threads use less memory and leave CPU for other programs.</li>
+  </ul>
+  <p>To see spilling in action, we sorted all 10 million rows under a deliberately tiny 256 MB limit:</p>
+  <pre><code>import duckdb
+
+con = duckdb.connect()
+con.execute(&quot;SET memory_limit = &#x27;256MB&#x27;&quot;)        # deliberately tiny
+con.execute(&quot;SET temp_directory = &#x27;duck_tmp&#x27;&quot;)   # where DuckDB may spill intermediate data
+con.execute(&quot;SET preserve_insertion_order = false&quot;)
+
+# sort 10 million rows - far more than fits in 256 MB
+con.execute(&quot;&quot;&quot;COPY (SELECT * FROM &#x27;orders.parquet&#x27; ORDER BY customer_id, order_date)
+               TO &#x27;sorted.parquet&#x27; (FORMAT parquet, COMPRESSION zstd)&quot;&quot;&quot;)</code></pre>
+  <p>The query finished in about 5 seconds and wrote a correct sorted file with all 10 million rows, while the process peaked at roughly 330 MB — a little above the limit. That is expected: <a href="https://duckdb.org/docs/current/guides/troubleshooting/oom_errors" target="_blank" rel="noopener">DuckDB's documentation</a> explains that the memory limit is not an absolute guarantee for every operator, so set it comfortably below what you can actually spare.</p>
+
+  <h2 id="patterns">Useful Patterns: Partitions and CSV Type Control</h2>
+  <pre><code># write one folder per country (Hive-style partitioning)
+con.execute(&quot;&quot;&quot;COPY (SELECT * FROM &#x27;orders.parquet&#x27;)
+               TO &#x27;by_country&#x27; (FORMAT parquet, PARTITION_BY (country), COMPRESSION zstd)&quot;&quot;&quot;)
+
+# reading back with a filter touches only the matching folder
+con.sql(&quot;&quot;&quot;SELECT country, count(*) AS orders
+           FROM read_parquet(&#x27;by_country/*/*.parquet&#x27;, hive_partitioning = true)
+           WHERE country = &#x27;UA&#x27; GROUP BY 1&quot;&quot;&quot;).show()
+
+# take control of CSV type detection when the sample misleads
+con.sql(&quot;&quot;&quot;SELECT * FROM read_csv(&#x27;orders.csv&#x27;, sample_size = -1,
+                                  types = {&#x27;order_id&#x27;: &#x27;BIGINT&#x27;})&quot;&quot;&quot;)   # or all_varchar = true</code></pre>
+  <ul>
+    <li><strong>Partition by a column you often filter on</strong> (country, year, month). The query then reads only the matching folders.</li>
+    <li><strong>Check the inferred types.</strong> DuckDB samples the file to guess column types; <code>sample_size = -1</code> reads the whole file for detection, and <code>types</code> or <code>all_varchar</code> let you override it when identifiers or dates look ambiguous.</li>
+    <li><strong>Chain it with the previous step.</strong> After the <a href="2026-11-18-sql-data-cleaning-pipeline.html">SQL cleaning pipeline</a>, export <code>analysis_orders</code> to Parquet and analyze it with DuckDB.</li>
+    <li><strong>Feed it to a local agent.</strong> The read-only <code>run_sql</code> tool from the <a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">small agentic models article</a> works the same way on a DuckDB database built from your Parquet files.</li>
+  </ul>
+
+  <h2 id="when">When DuckDB Is Not the Right Tool</h2>
+  <table>
+    <tr><th>Situation</th><th>Better choice</th></tr>
+    <tr><td>Many users writing to the same data at once</td><td>A client-server database such as PostgreSQL</td></tr>
+    <tr><td>Frequent small updates to individual rows</td><td>A transactional database — Parquet files are written once and read many times</td></tr>
+    <tr><td>Data much larger than the disk, or a shared team warehouse</td><td>A cloud warehouse or distributed engine</td></tr>
+    <tr><td>You prefer a DataFrame API to SQL</td><td>Polars (also fast and memory-efficient), or DuckDB queries returning DataFrames</td></tr>
+    <tr><td>Small files that already fit comfortably in memory</td><td>pandas is fine — don't add tools you don't need</td></tr>
+  </table>
+  <div class="highlight-box"><p>The three tools in this mini-series fit together on one modest laptop: a small local model to ask questions, a repeatable SQL pipeline to clean the data, and DuckDB with Parquet to analyze it quickly. None of them needs a server, a GPU or a subscription.</p></div>
+
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <h3>Can DuckDB handle files bigger than my RAM?</h3>
+  <p>Often, yes: DuckDB's operators can spill intermediate data to a temporary directory, as shown by sorting 10 million rows under a 256 MB limit. It is not guaranteed for every query plan, so set memory_limit and temp_directory and test on your own data.</p>
+  <h3>Is DuckDB faster than pandas?</h3>
+  <p>For aggregations, filters and joins on large files it is usually faster and far lighter on memory, because it processes data in chunks and in parallel. For small data, or when you need pandas-specific code, pandas remains perfectly good.</p>
+  <h3>Why convert CSV to Parquet?</h3>
+  <p>Parquet is columnar and compressed: in our test the file was 4.4 times smaller, and queries read only the columns they need. It also stores column types, so you avoid re-detecting them on every read.</p>
+  <h3>Is DuckDB a replacement for PostgreSQL?</h3>
+  <p>No. DuckDB is an embedded analytical database for single-user analysis of files and local data. PostgreSQL is a client-server database designed for many concurrent users and transactional workloads.</p>
+
+  <h2 id="related">Related reading</h2>
+  <ul class="related"><li><a href="2026-11-18-sql-data-cleaning-pipeline.html">SQL Data Cleaning in 2026: A Repeatable Pipeline From Raw CSV to a Clean Dataset and an Anomaly Report</a></li><li><a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">Small Agentic LLMs for Weak PCs and Home Laptops 2026: Fara-7B and Alternatives for Data Analysts</a></li><li><a href="2026-10-14-demand-forecasting-for-analysts.html">Demand Forecasting for Data Analysts 2026: Baselines, WAPE and When AI Models Actually Help</a></li></ul>
+
+  </article>
+
+  <div class="article-tags">
+    <span>Tags:</span>
+    <a href="index.html">DuckDB</a>
+    <a href="index.html">Parquet</a>
+    <a href="index.html">pandas</a>
+    <a href="index.html">Larger-than-memory</a>
+    <a href="index.html">SQL</a>
+  </div>
+
+  <nav class="article-nav">
+    <a href="index.html" class="prev">
+      <span class="nav-label"><i class="bi bi-arrow-left"></i> All Articles</span>
+      <span class="nav-title">Back to articles</span>
+    </a>
+    <a href="2026-11-18-sql-data-cleaning-pipeline.html" class="next">
+      <span class="nav-label">Previous <i class="bi bi-arrow-right"></i></span>
+      <span class="nav-title">SQL Data Cleaning in 2026</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="article-footer">
+  <div class="footer-social">
+    <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+    <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+    <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+    <a href="mailto:andrii.isachenko@gmail.com" target="_blank"><i class="bi bi-envelope"></i></a>
+  </div>
+  <div class="footer-copy">
+    <span>Copyright <a href="https://isachenko-andrii.github.io/index.html">Isachenko Andrii</a> All Rights Reserved</span><br>
+    <span>Designed by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span>
+  </div>
+  <div class="back-to-main">
+    <a href="../index.html"><i class="bi bi-house"></i> Back to home page</a>
+  </div>
+</footer>
+
+<a href="#" id="scrollTopBtn" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+<script>
+(function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(!b)return;
+  window.addEventListener('scroll',function(){b.classList.toggle('visible',window.pageYOffset>320);},{passive:true});
+  b.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Small Agentic LLMs for Weak PCs and Home Laptops 2026: Fara-7B and Alternatives for Data Analysts | Isachenko Andrii</title>
+  <meta name="description" content="Which small agentic LLMs run on a weak PC or 8 GB laptop: Fara-7B, UI-TARS, Holo2, Qwen3.5, Gemma 4 — plus a safe local SQL agent for data analysts.">
+  <meta name="keywords" content="small language models, agentic LLM, Fara-7B, computer use agent, local LLM, Ollama, Qwen3.5, Gemma 4, tool calling, run LLM on laptop 8GB RAM, local AI data analysis, data analyst">
+  <meta name="author" content="Isachenko Andrii">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">
+  <link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">
+  <link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b-ua.html">
+  <link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">
+
+  <meta property="og:type"                content="article">
+  <meta property="og:url"                 content="https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">
+  <meta property="og:title"               content="Small Agentic LLMs for Weak PCs: Fara-7B and Alternatives">
+  <meta property="og:description"         content="Fara-7B, UI-TARS, Holo2, Qwen3.5 and Gemma 4: what fits in 8 GB of RAM, what is only an experiment, and a safe local SQL agent with tested code.">
+  <meta property="og:image"               content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta property="og:image:alt"           content="Andrii Isachenko, data analyst — portrait photo">
+  <meta property="og:image:width"         content="1200">
+  <meta property="og:image:height"        content="630">
+  <meta property="og:locale"              content="en_US">
+  <meta property="article:published_time" content="2026-11-10T00:00:00Z">
+  <meta property="article:modified_time"  content="2026-11-10T00:00:00Z">
+  <meta property="article:author"         content="Isachenko Andrii">
+  <meta property="article:section"        content="AI Tools">
+  <meta property="article:tag" content="Fara-7B">
+  <meta property="article:tag" content="Small Language Models">
+  <meta property="article:tag" content="Local LLM">
+  <meta property="article:tag" content="Ollama">
+  <meta property="article:tag" content="Tool Calling">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="Small Agentic LLMs for Weak PCs: Fara-7B and Alternatives">
+  <meta name="twitter:description" content="Fara-7B, UI-TARS, Holo2, Qwen3.5 and Gemma 4: what fits in 8 GB of RAM, what is only an experiment, and a safe local SQL agent with tested code.">
+  <meta name="twitter:image"       content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta name="twitter:image:alt"   content="Andrii Isachenko, data analyst — portrait photo">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html"
+      },
+      "headline": "Small Agentic LLMs for Weak PCs and Home Laptops 2026: Fara-7B and Alternatives for Data Analysts",
+      "description": "Which small agentic LLMs run on a weak PC or 8 GB laptop: Fara-7B, UI-TARS, Holo2, Qwen3.5, Gemma 4 — plus a safe local SQL agent for data analysts.",
+      "inLanguage": "en",
+      "datePublished": "2026-11-10T00:00:00Z",
+      "dateModified": "2026-11-10T00:00:00Z",
+      "author": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "keywords": "small language models, agentic LLM, Fara-7B, computer use agent, local LLM, Ollama, Qwen3.5, Gemma 4, tool calling, run LLM on laptop 8GB RAM, local AI data analysis, data analyst",
+      "articleSection": "AI Tools",
+      "wordCount": 2076,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Small language models"
+        },
+        {
+          "@type": "Thing",
+          "name": "Computer-use agents"
+        },
+        {
+          "@type": "Thing",
+          "name": "Local LLM for data analysis"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://isachenko-andrii.github.io/articles/index.html",
+        "name": "Isachenko Andrii — Articles"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".article-title",
+          ".takeaways"
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://isachenko-andrii.github.io/#person",
+      "name": "Andrii Isachenko",
+      "alternateName": [
+        "Ісаченко Андрій",
+        "Isachenko Andrii"
+      ],
+      "url": "https://isachenko-andrii.github.io",
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "jobTitle": "Data Analyst",
+      "nationality": {
+        "@type": "Country",
+        "name": "Ukraine"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/isachenko-andrii/",
+        "https://github.com/isachenko-andrii",
+        "https://t.me/isachenko_andrii"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://isachenko-andrii.github.io/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://isachenko-andrii.github.io/articles/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Small Agentic LLMs 2026",
+          "item": "https://isachenko-andrii.github.io/articles/2026-11-10-small-agentic-llms-weak-pc-fara-7b.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can Fara-7B run on a laptop with 8 GB of RAM and no GPU?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Technically a 4-bit quantized GGUF of about 4.4 GB can be loaded, but together with the operating system and screenshot processing it is tight and slow. Use it only for experiments; 16 GB of RAM or a GPU is more realistic. For everyday analytics, a 2–4B text model with tool calling is the better choice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which small model is best for tool calling on an 8 GB computer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Qwen3.5 4B and Gemma 4 E2B/E4B are good starting points because their vendors document native tool calling, and reported tool-use scores are higher for E4B than for E2B. “Best” depends on your tasks, so test two or three models on questions you can verify."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is a computer-use agent different from a chatbot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A chatbot returns text. A computer-use agent receives screenshots and returns actions — click, type, scroll — that a program executes in a browser, step by step, until the task is done."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a local AI agent safe to use with company data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The data stays on your machine, but the agent can still act wrongly. Give it read-only access, log every tool call, run risky agents in a sandbox and follow your organization's data policy."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#0563bb; --primary-dark:#0352a0; --text:#2c3e50; --text-light:#666; --border:#e8ecf0; --bg-light:#f8fafc; --tag-bg:#e8f0fb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins',sans-serif; color:var(--text); background:#fff; line-height:1.7; overflow-x:hidden; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-left { display:flex; align-items:center; gap:16px; }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:14px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid var(--primary); transition:all 0.2s; white-space:nowrap; }
+    .back-btn:hover { background:var(--primary); color:#fff; }
+    .breadcrumbs { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-light); }
+    .breadcrumbs a { color:var(--primary); text-decoration:none; }
+    .breadcrumbs a:hover { text-decoration:underline; }
+    .breadcrumbs .sep { color:#ccc; }
+    .breadcrumbs .current { color:var(--text-light); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .top-bar-right { display:flex; align-items:center; gap:4px; }
+    .lang-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 10px; border-radius:14px; border:1.5px solid #0563bb; font-size:12px; font-weight:700; letter-spacing:0.4px; text-decoration:none; transition:all 0.2s; color:#0563bb; background:transparent; }
+    .lang-btn:hover { background:#e8f0fb; }
+    .lang-btn.active { background:#0563bb; color:#fff; cursor:default; pointer-events:none; }
+    .article-hero { width:100%; overflow:hidden; background:linear-gradient(135deg,#e8f0fb 0%,#cfe0f7 100%); }
+    .article-hero-placeholder { height:320px; display:flex; align-items:center; justify-content:center; }
+    .article-hero-placeholder i { font-size:90px; color:var(--primary); opacity:0.2; }
+    .article-wrapper { max-width:760px; margin:0 auto; padding:48px 24px 80px; overflow-x:hidden; }
+    .article-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .tag { background:var(--primary); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-secondary { background:var(--tag-bg); color:var(--primary); }
+    .meta-date,.meta-read { font-size:13px; color:var(--text-light); display:flex; align-items:center; gap:5px; }
+    .meta-read { margin-left:auto; }
+    .meta-date i,.meta-read i { color:var(--primary); }
+    .article-title { font-family:'Raleway',sans-serif; font-size:clamp(24px,4vw,38px); font-weight:700; line-height:1.25; color:var(--text); margin-bottom:16px; }
+    .article-subtitle { font-size:17px; color:var(--text-light); font-weight:400; line-height:1.6; margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .author-block { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:var(--bg-light); border-radius:10px; border-left:3px solid var(--primary); }
+    .author-avatar { width:48px; height:48px; border-radius:50%; flex-shrink:0; overflow:hidden; }
+    .author-avatar img { width:100%; height:100%; object-fit:cover; }
+    .author-info { flex:1; }
+    .author-name { font-weight:600; font-size:15px; }
+    .author-role { font-size:13px; color:var(--text-light); }
+    .author-links { display:flex; gap:10px; }
+    .author-links a { color:var(--text-light); font-size:16px; transition:color 0.2s; }
+    .author-links a:hover { color:var(--primary); }
+    .toc { background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:0 0 40px; }
+    .toc h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    .toc ol { margin:0 0 0 16px; }
+    .toc li { font-size:14px; margin-bottom:6px; }
+    .toc a { color:var(--primary); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .article-content h2 { font-family:'Raleway',sans-serif; font-size:24px; font-weight:700; color:var(--text); margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--tag-bg); }
+    .article-content h3 { font-size:19px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+    .article-content p { font-size:16px; color:#444; line-height:1.8; margin-bottom:18px; }
+    .article-content ul,.article-content ol { margin:0 0 18px 20px; }
+    .article-content li { font-size:16px; color:#444; line-height:1.8; margin-bottom:6px; }
+    .article-content strong { color:var(--text); }
+    .highlight-box { background:var(--bg-light); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; }
+    .highlight-box p { margin:0; color:var(--text); font-style:italic; }
+    .tip-box { background:#f0fdf4; border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#166534; }
+    .warn-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#92400e; }
+    .article-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; overflow-x:auto; display:block; }
+    .article-content th { background:var(--primary); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .article-content td { padding:9px 14px; border-bottom:1px solid var(--border); color:#444; }
+    .article-content tr:nth-child(even) td { background:var(--bg-light); }
+    .article-content code { background:#f0f4f8; color:var(--primary-dark); padding:2px 7px; border-radius:4px; font-size:14px; font-family:'Courier New',monospace; }
+    .article-tags { display:flex; flex-wrap:wrap; gap:8px; margin:40px 0 32px; padding-top:32px; border-top:1px solid var(--border); }
+    .article-tags span { font-size:12px; color:var(--text-light); align-self:center; font-weight:500; }
+    .article-tags a { background:var(--tag-bg); color:var(--primary); font-size:13px; font-weight:500; padding:4px 12px; border-radius:20px; text-decoration:none; transition:all 0.2s; }
+    .article-tags a:hover { background:var(--primary); color:#fff; }
+    .article-nav { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px; }
+    .article-nav a { display:flex; flex-direction:column; gap:4px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:all 0.2s; }
+    .article-nav a:hover { border-color:var(--primary); background:var(--bg-light); }
+    .article-nav a.next { text-align:right; }
+    .article-nav .nav-label { font-size:11px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; display:flex; align-items:center; gap:5px; }
+    .article-nav a.next .nav-label { justify-content:flex-end; }
+    .article-nav .nav-title { font-size:14px; font-weight:600; color:var(--primary); line-height:1.4; }
+    .article-footer { background:#f8fafc; border-top:1px solid #e8ecf0; padding:40px 24px 32px; text-align:center; }
+    .footer-social { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
+    .footer-social a { width:42px; height:42px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; text-decoration:none; transition:all 0.25s; }
+    .footer-social a:hover { background:#0352a0; transform:translateY(-3px); }
+    .footer-copy { font-size:13px; color:#666; line-height:2; }
+    .footer-copy a { color:#0563bb; text-decoration:none; }
+    .back-to-main { margin-top:22px; }
+    .back-to-main a { display:inline-flex; align-items:center; gap:8px; color:#0563bb; text-decoration:none; font-weight:500; font-size:15px; border:1px solid #e8ecf0; padding:10px 24px; border-radius:25px; transition:all 0.2s; background:#fff; }
+    .back-to-main a:hover { background:#0563bb; color:#fff; border-color:#0563bb; }
+    #scrollTopBtn { position:fixed; bottom:28px; right:24px; z-index:999; width:44px; height:44px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; box-shadow:0 4px 16px rgba(5,99,187,0.4); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; }
+    #scrollTopBtn.visible { opacity:1; pointer-events:auto; }
+    #scrollTopBtn:hover { background:#0352a0; transform:translateY(-3px); }
+    @media (max-width:600px) { .top-bar{padding:0 16px;} .breadcrumbs{display:none;} .article-wrapper{padding:32px 16px 60px;} .article-nav{grid-template-columns:1fr;} .article-nav a.next{text-align:left;} .article-nav a.next .nav-label{justify-content:flex-start;} .author-links{display:none;} #scrollTopBtn{bottom:18px;right:14px;width:40px;height:40px;font-size:20px;} }
+  
+    pre { background:#1e2a3a; color:#e2e8f0; border-radius:10px; padding:20px 22px; margin:24px 0; overflow-x:auto; font-size:13px; font-family:'Courier New',monospace; line-height:1.7; white-space:pre; -webkit-overflow-scrolling:touch; }
+    .article-content pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+    .article-content ul.related { list-style:none; margin-left:0; }
+    .article-content ul.related li { margin-bottom:10px; }
+    .article-content ul.related a { color:var(--primary); text-decoration:none; font-weight:500; }
+    .article-content ul.related a:hover { text-decoration:underline; }
+    .tip-box.takeaways ul { margin:8px 0 0 18px; }
+    .tip-box.takeaways li { font-size:15px; color:#166534; margin-bottom:4px; }
+    .tip-box.takeaways strong { color:#14532d; }
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E01F5VDKVM"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-E01F5VDKVM');</script>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-bar-left">
+    <a href="index.html" class="back-btn"><i class="bi bi-arrow-left"></i> Back</a>
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="index.html">Blog</a><span class="sep">›</span>
+      <a href="index.html">Articles</a><span class="sep">›</span>
+      <span class="current">Small Agentic LLMs 2026</span>
+    </nav>
+  </div>
+  <div class="top-bar-right">
+    <a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b.html" class="lang-btn active" aria-current="page" title="English">EN</a>
+    <a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b-ua.html" class="lang-btn" title="Українська">UA</a>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <div class="article-hero-placeholder"><i class="bi bi-laptop"></i></div>
+</div>
+
+<main class="article-wrapper">
+
+  <div class="article-meta">
+    <span class="tag">Local AI</span>
+    <span class="tag tag-secondary">Agentic AI</span>
+    <span class="tag tag-secondary">Small Models</span>
+    <span class="meta-date"><i class="bi bi-calendar3"></i> <time datetime="2026-11-10">2026-11-10</time></span>
+    <span class="meta-read"><i class="bi bi-clock"></i> 11 min</span>
+  </div>
+
+  <h1 class="article-title">Small Agentic LLMs for Weak PCs and Home Laptops 2026: Fara-7B and Alternatives for Data Analysts</h1>
+  <p class="article-subtitle">You don't need a GPU workstation to run an AI agent. In 2026 a new class of small models — some built specifically to act, not just chat — runs on an ordinary laptop: Microsoft's Fara-7B clicks through websites from screenshots, while 2–4-billion-parameter models such as Qwen3.5 and Gemma 4 call tools like SQL. This guide separates the hype from what really fits in 8 GB of RAM and shows a safe local analyst agent you can run today.</p>
+
+  <div class="author-block">
+    <div class="author-avatar"><img src="../assets/img/profile-img.webp" alt="Isachenko Andrii"></div>
+    <div class="author-info">
+      <div class="author-name">Isachenko Andrii</div>
+      <div class="author-role">Data Analyst · Open to work</div>
+    </div>
+    <div class="author-links">
+      <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>
+      <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener"><i class="bi bi-github"></i></a>
+      <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a>
+    </div>
+  </div>
+
+  <div class="tip-box takeaways"><strong>Key takeaways</strong><ul><li>There are <strong>two kinds of “agentic” small models</strong>: computer-use agents that see the screen and click (Fara-7B, UI-TARS, Holo2) and text models that call tools (Qwen3.5, Gemma 4, Phi-4-mini). For analysts, the second kind is the everyday tool.</li><li><strong>Fara-7B</strong> (Microsoft, MIT license) is a 7B model built on Qwen2.5-VL that perceives only screenshots and predicts clicks. It is an experimental release, and Microsoft recommends running it in a sandbox.</li><li>Quantized 7B weights take about <strong>4.4–6.3 GB</strong>, so on a CPU-only 8 GB laptop a 7B vision agent is borderline and slow; <strong>2–4B text models</strong> (roughly 2.5–4.5 GB) are the practical sweet spot.</li><li>Budget RAM for weights <strong>plus</strong> context (KV cache) plus the operating system: shorten the context window and keep only one model loaded.</li><li>Never give an agent write access: use a <strong>read-only connection, a step limit and a human check</strong> of every answer.</li></ul></div>
+
+  <div class="toc">
+    <h4>📋 Table of Contents</h4>
+    <ol>
+      <li><a href="#two">Two Kinds of “Agentic” Small Models</a></li>
+      <li><a href="#fara">Fara-7B: What It Is and What It Is Not</a></li>
+      <li><a href="#alts">Alternatives to Fara-7B (Computer-Use Agents)</a></li>
+      <li><a href="#toolcall">Text Models With Tool Calling: The Analyst's Everyday Choice</a></li>
+      <li><a href="#ram">Will It Fit? The RAM Math for Weak PCs</a></li>
+      <li><a href="#agent">A Safe Local SQL Agent (Tested Code)</a></li>
+      <li><a href="#risks">Risks and Good Practice</a></li>
+      <li><a href="#faq">Frequently asked questions</a></li>
+      <li><a href="#related">Related reading</a></li>
+    </ol>
+  </div>
+
+  <article class="article-content">
+
+
+  <h2 id="two">Two Kinds of “Agentic” Small Models</h2>
+  <p>An <strong>agentic model</strong> does not just answer — it decides on a next step, uses a tool and reads the result. In small models this word covers two quite different things:</p>
+  <table>
+    <tr><th>Type</th><th>How it works</th><th>Examples</th><th>Analyst use</th><th>Memory</th></tr>
+    <tr><td>Tool-calling text model</td><td>Reads text, chooses to call a function (SQL, Python, search) and reads the result</td><td>Qwen3.5 (0.8B–9B), Gemma 4 E2B/E4B, Phi-4-mini</td><td>Ask questions about local data, draft and fix queries, summarize results</td><td>≈2.5–4.5 GB for 3–4B models</td></tr>
+    <tr><td>Computer-use agent (CUA)</td><td>Looks at a screenshot, predicts where to click or what to type</td><td>Fara-7B, UI-TARS-1.5-7B, OpenCUA-7B, Holo2-4B/8B</td><td>Repetitive web tasks: look up values, fill forms, collect data from sites without an API</td><td>≈4.4–6.3 GB weights for quantized 7B, plus screenshots</td></tr>
+  </table>
+  <p>The first type is mature enough for daily work if tasks are narrow and verifiable. The second is an exciting but experimental technology — useful to know, risky to depend on.</p>
+
+  <h2 id="fara">Fara-7B: What It Is and What It Is Not</h2>
+  <p>Microsoft Research introduced <a href="https://www.microsoft.com/en-us/research/blog/fara-7b-an-efficient-agentic-model-for-computer-use/" target="_blank" rel="noopener">Fara-7B</a> in November 2025 as its first agentic small language model built for computer use. Key facts from the release:</p>
+  <ul>
+    <li><strong>Size and base:</strong> 7 billion parameters, built on Qwen2.5-VL-7B.</li>
+    <li><strong>License:</strong> MIT, with open weights on <a href="https://huggingface.co/microsoft/Fara-7B" target="_blank" rel="noopener">Hugging Face</a>.</li>
+    <li><strong>How it sees and acts:</strong> it takes only screenshots as input and predicts the next action — click, type, scroll — together with screen coordinates, executed through a browser automation layer.</li>
+    <li><strong>Training:</strong> about 145,000 synthetic task trajectories (roughly one million steps).</li>
+    <li><strong>Reported results:</strong> 73.5% task success on the WebVoyager benchmark and about 16 steps per task on average, versus about 41 for UI-TARS-1.5-7B in Microsoft's comparison.</li>
+    <li><strong>Safety design:</strong> “Critical Points” — the model is trained to pause and ask for approval before irreversible steps such as payments or sharing personal data.</li>
+  </ul>
+  <p>It is equally important to know what Fara-7B is <em>not</em>. Microsoft labels it an experimental release and recommends running it in a sandboxed environment, with monitoring, and away from sensitive data and high-risk domains. It is aimed at web tasks, not general desktop software, and it is not a chat model.</p>
+  <h3>Can you run it locally?</h3>
+  <p>The reference setup uses a GPU server with vLLM. For ordinary machines, the community has published quantized GGUF files for llama.cpp-compatible tools, for example in the <a href="https://huggingface.co/bartowski/microsoft_Fara-7B-GGUF" target="_blank" rel="noopener">bartowski repository</a>:</p>
+  <table>
+    <tr><th>Quantization</th><th>File size</th><th>Realistic target</th></tr>
+    <tr><td>Q4_0</td><td>≈4.4 GB</td><td>16 GB laptop; 8 GB only for experiments</td></tr>
+    <tr><td>Q5_K_M</td><td>≈5.4 GB</td><td>16 GB laptop or a small GPU</td></tr>
+    <tr><td>Q6_K</td><td>≈6.3 GB</td><td>GPU with 8 GB+ of VRAM, or 16 GB RAM</td></tr>
+  </table>
+  <p>On a CPU-only 8 GB machine the weights alone consume more than half of the memory, and every step has to process a new screenshot — so expect slow, sometimes unstable runs. Treat that setup as a way to learn, not as a work tool.</p>
+
+  <h2 id="alts">Alternatives to Fara-7B (Computer-Use Agents)</h2>
+  <table>
+    <tr><th>Model</th><th>Size</th><th>License (per model card)</th><th>Notes</th></tr>
+    <tr><td>UI-TARS-1.5-7B (ByteDance)</td><td>7B</td><td>Apache-2.0</td><td>Widely used open GUI-agent weights; community GGUF builds exist</td></tr>
+    <tr><td>OpenCUA-7B (XLANG Lab)</td><td>7B (also 32B, 72B)</td><td>MIT</td><td>Open weights, data and training tools — good for studying how CUAs are built</td></tr>
+    <tr><td>Holo2-4B / 8B (H Company)</td><td>4B / 8B</td><td>Apache-2.0</td><td>Built for UI localization and navigation; the smallest option here</td></tr>
+    <tr><td>EvoCUA-32B (Meituan)</td><td>32B</td><td>see model card</td><td>Strong reported OSWorld-Verified score (56.7%), but far too large for a weak PC</td></tr>
+  </table>
+  <div class="warn-box">⚠️ Compare benchmark numbers carefully. WebVoyager measures web tasks; OSWorld measures full desktop tasks and is much harder. In third-party comparisons, open 7B models land in the mid-to-high 20s percent on OSWorld-Verified — meaning they fail most hard multi-step desktop tasks. Fara-7B's 73.5% is a web-only result and is not comparable.</div>
+
+  <h2 id="toolcall">Text Models With Tool Calling: The Analyst's Everyday Choice</h2>
+  <p>For analytics, the more reliable pattern is simple: a small text model decides <em>which query to run</em>, your code runs it safely, and the model explains the result. Several 2026 families are designed for exactly this and fit a weak PC:</p>
+  <table>
+    <tr><th>Family</th><th>Sizes</th><th>Tool calling</th><th>Ollama tag and approx. download</th></tr>
+    <tr><td>Qwen3.5</td><td>0.8B, 2B, 4B, 9B</td><td>Documented</td><td><code>qwen3.5:4b</code> ≈ 3.4 GB</td></tr>
+    <tr><td>Gemma 4 (small “E” models)</td><td>E2B, E4B</td><td>Native function calling</td><td><code>gemma4:e2b</code>, <code>gemma4:e4b</code> — a quantized E2B is ≈ 4.3 GB</td></tr>
+    <tr><td>Phi-4-mini</td><td>3.8B</td><td>Function-calling format</td><td><code>phi4-mini</code> ≈ 2.5 GB</td></tr>
+  </table>
+  <p>Reported tool-use scores rise noticeably from Gemma 4 E2B to E4B, which matches practical experience: the smaller the model, the more it needs tight tool descriptions, short steps and verification. Always test on <strong>your</strong> tasks — public rankings do not know your tables.</p>
+
+  <h2 id="ram">Will It Fit? The RAM Math for Weak PCs</h2>
+  <p>Memory use is roughly <strong>weights + KV cache (grows with context) + runtime and operating system</strong>. Typical bytes per parameter for popular GGUF quantizations:</p>
+  <table>
+    <tr><th>Format</th><th>≈ Bytes per parameter</th><th>7B model weights</th><th>4B model weights</th></tr>
+    <tr><td>Q4_K_M</td><td>0.6</td><td>≈ 4.2–4.8 GB</td><td>≈ 2.4–2.8 GB</td></tr>
+    <tr><td>Q6_K</td><td>0.8</td><td>≈ 5.7–6.3 GB</td><td>≈ 3.3 GB</td></tr>
+    <tr><td>Q8_0</td><td>1.1</td><td>≈ 7.4 GB</td><td>≈ 4.2 GB</td></tr>
+    <tr><td>FP16</td><td>2.0</td><td>≈ 14 GB</td><td>≈ 8 GB</td></tr>
+  </table>
+  <ol>
+    <li><strong>Pick 2–4B first.</strong> A 4B model at 4-bit leaves room for the OS, a browser and your data.</li>
+    <li><strong>Shorten the context.</strong> A smaller window shrinks the KV cache; for SQL tasks 4–16K tokens is usually enough (in Ollama, e.g. <code>OLLAMA_CONTEXT_LENGTH=8192</code>).</li>
+    <li><strong>Load one model at a time.</strong> Check with <code>ollama ps</code> and unload with <code>ollama stop</code>.</li>
+    <li><strong>Close memory hogs</strong> such as browser tabs; once the system starts swapping, speed collapses.</li>
+    <li><strong>Expect single-digit tokens per second</strong> for larger models on CPU only, and design tasks around short outputs.</li>
+  </ol>
+
+  <h2 id="agent">A Safe Local SQL Agent (Tested Code)</h2>
+  <p>This is the smallest useful analyst agent: one tool, <code>run_sql</code>, that the model may call. The tool is the security boundary, so it is built in layers — a read-only database file, no file or network access, locked settings, and a subquery wrapper that only lets SELECT statements through with a row cap. DuckDB is used because it queries a CSV-derived database without a server.</p>
+  <pre><code>import duckdb
+# one-time setup: turn a CSV into a small DuckDB file the agent may query
+duckdb.connect(&quot;sales.duckdb&quot;).execute(&quot;CREATE TABLE sales AS SELECT * FROM &#x27;sales.csv&#x27;&quot;)</code></pre>
+  <pre><code>import duckdb
+
+# layer 1: read-only database file; layer 2: no access to files, network or extensions
+con = duckdb.connect(&quot;sales.duckdb&quot;, read_only=True,
+                     config={&quot;enable_external_access&quot;: False})
+con.execute(&quot;SET lock_configuration = true&quot;)   # layer 3: settings can no longer be changed
+
+def run_sql(query: str) -&gt; str:
+    &quot;&quot;&quot;Run one read-only SQL SELECT query on the table sales(order_id, order_date, category, revenue, units).
+
+    Args:
+        query: a single SELECT statement
+    &quot;&quot;&quot;
+    try:
+        # layer 4: wrapping in a subquery means only SELECT works, and LIMIT caps the output
+        cur = con.execute(f&quot;SELECT * FROM ({query.strip().rstrip(&#x27;;&#x27;)}) LIMIT 20&quot;)
+        cols = [d[0] for d in cur.description]
+        rows = cur.fetchall()
+    except Exception as e:                      # let the model read the error and retry
+        return f&quot;SQL error: {str(e).splitlines()[0]}&quot;
+    return &quot;\n&quot;.join([&quot; | &quot;.join(cols)] + [&quot; | &quot;.join(map(str, r)) for r in rows])</code></pre>
+  <p>I ran this tool against a small sample table: a normal aggregate query returned correct rows, while <code>DROP TABLE</code>, <code>INSERT</code>, <code>COPY</code>, <code>ATTACH</code> and a multi-statement <code>SET</code> were all rejected, and <code>read_csv('/etc/passwd')</code> failed with a permission error. The agent loop below passes the tool to a local model through Ollama's Python library:</p>
+  <pre><code>import ollama
+
+MODEL = &quot;qwen3.5:4b&quot;          # or &quot;gemma4:e4b&quot;; both document native tool calling
+SYSTEM = (&quot;You are a data analyst assistant. Answer only from query results. &quot;
+          &quot;Use the run_sql tool; if it returns an error, fix the query and retry. &quot;
+          &quot;If the data cannot answer the question, say so.&quot;)
+
+def ask(question: str, max_steps: int = 5) -&gt; str:
+    messages = [{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM},
+                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]
+    for _ in range(max_steps):                         # hard limit: no endless loops
+        resp = ollama.chat(model=MODEL, messages=messages, tools=[run_sql])
+        messages.append(resp.message)
+        if not resp.message.tool_calls:                # no tool requested -&gt; final answer
+            return resp.message.content
+        for call in resp.message.tool_calls:
+            if call.function.name != &quot;run_sql&quot;:        # never execute unknown tools
+                result = &quot;Error: unknown tool&quot;
+            else:
+                result = run_sql(**call.function.arguments)
+            messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_name&quot;: call.function.name, &quot;content&quot;: result})
+    return &quot;Stopped: step limit reached.&quot;
+
+print(ask(&quot;Which category earned the most revenue?&quot;))</code></pre>
+  <p>Three details matter. The <strong>step limit</strong> stops endless loops; <strong>unknown tool names are refused</strong>; and <strong>errors go back to the model</strong>, so it can correct a wrong column name instead of inventing a number. The loop logic was verified with a stubbed model (error → retry → final answer); output quality with a real model depends on the model and your hardware, so test it with questions whose answers you already know.</p>
+  <div class="tip-box">✅ Ask the agent to print the SQL it ran and compare it with your own query for the first dozen questions. Trust grows from checks, not from fluent answers.</div>
+
+  <h2 id="risks">Risks and Good Practice</h2>
+  <ul>
+    <li><strong>Sandbox computer-use agents.</strong> Run them in a virtual machine or container with a throwaway browser profile, never in the profile where you are logged in to work accounts.</li>
+    <li><strong>Prompt injection.</strong> A web page can contain text that tries to steer the agent. Keep agents away from untrusted sites when they can take real actions.</li>
+    <li><strong>No credentials, no sensitive data.</strong> Respect Critical Points and keep payments and personal data out of agent runs.</li>
+    <li><strong>Prefer official data sources.</strong> An export, API or data feed is more reliable and often more permitted than a clicking agent; see the note on automated price collection in the <a href="2026-09-27-competitor-price-monitoring.html">price monitoring article</a>.</li>
+    <li><strong>Verify every number.</strong> Small models make join mistakes and invent columns; apply the review checklist from the <a href="2026-10-28-data-analyst-skills-portfolio-2026.html">analyst skills article</a>.</li>
+    <li><strong>Local is not automatically compliant.</strong> Running a model on your own machine keeps data in-house, but access control and logging still belong to your <a href="2026-09-06-data-governance-ai-era.html">data governance</a> rules.</li>
+  </ul>
+  <div class="highlight-box"><p>Small agentic models do not replace large cloud assistants, but they make private, offline and cheap analytics possible on hardware you already own. The next articles in this series build the rest of that laptop-friendly toolbox: a repeatable SQL data-cleaning pipeline and analytics on millions of rows with DuckDB and Parquet.</p></div>
+
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <h3>Can Fara-7B run on a laptop with 8 GB of RAM and no GPU?</h3>
+  <p>Technically a 4-bit quantized GGUF of about 4.4 GB can be loaded, but together with the operating system and screenshot processing it is tight and slow. Use it only for experiments; 16 GB of RAM or a GPU is more realistic. For everyday analytics, a 2–4B text model with tool calling is the better choice.</p>
+  <h3>Which small model is best for tool calling on an 8 GB computer?</h3>
+  <p>Qwen3.5 4B and Gemma 4 E2B/E4B are good starting points because their vendors document native tool calling, and reported tool-use scores are higher for E4B than for E2B. “Best” depends on your tasks, so test two or three models on questions you can verify.</p>
+  <h3>How is a computer-use agent different from a chatbot?</h3>
+  <p>A chatbot returns text. A computer-use agent receives screenshots and returns actions — click, type, scroll — that a program executes in a browser, step by step, until the task is done.</p>
+  <h3>Is a local AI agent safe to use with company data?</h3>
+  <p>The data stays on your machine, but the agent can still act wrongly. Give it read-only access, log every tool call, run risky agents in a sandbox and follow your organization's data policy.</p>
+
+  <h2 id="related">Related reading</h2>
+  <ul class="related"><li><a href="2026-08-09-ai-hyperautomation-data-analytics.html">AI Hyperautomation in Data Analytics 2026: From Dashboards to Autonomous Insights</a></li><li><a href="2026-09-06-data-governance-ai-era.html">Data Governance in the AI Era 2026: Data Quality Is the New Bottleneck</a></li><li><a href="2026-10-28-data-analyst-skills-portfolio-2026.html">Data Analyst Skills in 2026: What Employers Ask For and How to Prove It With a Portfolio</a></li></ul>
+
+  </article>
+
+  <div class="article-tags">
+    <span>Tags:</span>
+    <a href="index.html">Fara-7B</a>
+    <a href="index.html">Small Language Models</a>
+    <a href="index.html">Local LLM</a>
+    <a href="index.html">Ollama</a>
+    <a href="index.html">Tool Calling</a>
+  </div>
+
+  <nav class="article-nav">
+    <a href="index.html" class="prev">
+      <span class="nav-label"><i class="bi bi-arrow-left"></i> All Articles</span>
+      <span class="nav-title">Back to articles</span>
+    </a>
+    <a href="2026-10-28-data-analyst-skills-portfolio-2026.html" class="next">
+      <span class="nav-label">Previous <i class="bi bi-arrow-right"></i></span>
+      <span class="nav-title">Data Analyst Skills in 2026</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="article-footer">
+  <div class="footer-social">
+    <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+    <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+    <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+    <a href="mailto:andrii.isachenko@gmail.com" target="_blank"><i class="bi bi-envelope"></i></a>
+  </div>
+  <div class="footer-copy">
+    <span>Copyright <a href="https://isachenko-andrii.github.io/index.html">Isachenko Andrii</a> All Rights Reserved</span><br>
+    <span>Designed by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span>
+  </div>
+  <div class="back-to-main">
+    <a href="../index.html"><i class="bi bi-house"></i> Back to home page</a>
+  </div>
+</footer>
+
+<a href="#" id="scrollTopBtn" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+<script>
+(function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(!b)return;
+  window.addEventListener('scroll',function(){b.classList.toggle('visible',window.pageYOffset>320);},{passive:true});
+  b.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>SQL Data Cleaning in 2026: A Repeatable Pipeline From Raw CSV to a Clean Dataset and an Anomaly Report | Isachenko Andrii</title>
+  <meta name="description" content="Step-by-step SQL data cleaning: load raw CSV as text, profile, standardize, deduplicate, log every anomaly and reconcile row counts. Tested on PostgreSQL 16.">
+  <meta name="keywords" content="SQL data cleaning, data cleaning pipeline, data quality checks, PostgreSQL, MySQL, remove duplicates SQL, ROW_NUMBER, anomaly report, data analyst project structure, CSV to SQL">
+  <meta name="author" content="Isachenko Andrii">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html">
+  <link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html">
+  <link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline-ua.html">
+  <link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html">
+
+  <meta property="og:type"                content="article">
+  <meta property="og:url"                 content="https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html">
+  <meta property="og:title"               content="SQL Data Cleaning Pipeline 2026: From Raw CSV to Anomaly Report">
+  <meta property="og:description"         content="A repeatable SQL pipeline: raw → staging → clean, a dq_issues anomaly table and row-count reconciliation. Tested on PostgreSQL 16, with MySQL 8 notes.">
+  <meta property="og:image"               content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta property="og:image:alt"           content="Andrii Isachenko, data analyst — portrait photo">
+  <meta property="og:image:width"         content="1200">
+  <meta property="og:image:height"        content="630">
+  <meta property="og:locale"              content="en_US">
+  <meta property="article:published_time" content="2026-11-18T00:00:00Z">
+  <meta property="article:modified_time"  content="2026-11-18T00:00:00Z">
+  <meta property="article:author"         content="Isachenko Andrii">
+  <meta property="article:section"        content="SQL">
+  <meta property="article:tag" content="SQL">
+  <meta property="article:tag" content="Data Cleaning">
+  <meta property="article:tag" content="Data Quality">
+  <meta property="article:tag" content="PostgreSQL">
+  <meta property="article:tag" content="ROW_NUMBER">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="SQL Data Cleaning Pipeline 2026: From Raw CSV to Anomaly Report">
+  <meta name="twitter:description" content="A repeatable SQL pipeline: raw → staging → clean, a dq_issues anomaly table and row-count reconciliation. Tested on PostgreSQL 16, with MySQL 8 notes.">
+  <meta name="twitter:image"       content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta name="twitter:image:alt"   content="Andrii Isachenko, data analyst — portrait photo">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html"
+      },
+      "headline": "SQL Data Cleaning in 2026: A Repeatable Pipeline From Raw CSV to a Clean Dataset and an Anomaly Report",
+      "description": "Step-by-step SQL data cleaning: load raw CSV as text, profile, standardize, deduplicate, log every anomaly and reconcile row counts. Tested on PostgreSQL 16.",
+      "inLanguage": "en",
+      "datePublished": "2026-11-18T00:00:00Z",
+      "dateModified": "2026-11-18T00:00:00Z",
+      "author": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "keywords": "SQL data cleaning, data cleaning pipeline, data quality checks, PostgreSQL, MySQL, remove duplicates SQL, ROW_NUMBER, anomaly report, data analyst project structure, CSV to SQL",
+      "articleSection": "SQL",
+      "wordCount": 2112,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "SQL data cleaning"
+        },
+        {
+          "@type": "Thing",
+          "name": "Data quality checks"
+        },
+        {
+          "@type": "Thing",
+          "name": "Data cleaning pipeline"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://isachenko-andrii.github.io/articles/index.html",
+        "name": "Isachenko Andrii — Articles"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".article-title",
+          ".takeaways"
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://isachenko-andrii.github.io/#person",
+      "name": "Andrii Isachenko",
+      "alternateName": [
+        "Ісаченко Андрій",
+        "Isachenko Andrii"
+      ],
+      "url": "https://isachenko-andrii.github.io",
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "jobTitle": "Data Analyst",
+      "nationality": {
+        "@type": "Country",
+        "name": "Ukraine"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/isachenko-andrii/",
+        "https://github.com/isachenko-andrii",
+        "https://t.me/isachenko_andrii"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://isachenko-andrii.github.io/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://isachenko-andrii.github.io/articles/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SQL Data Cleaning 2026",
+          "item": "https://isachenko-andrii.github.io/articles/2026-11-18-sql-data-cleaning-pipeline.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Should I clean data in SQL or in Python?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Either works. SQL is a good fit when the data already lives in a database and the changes are set-based (trim, map, deduplicate, validate). Python is easier for complex parsing. What matters most is that the process is scripted, repeatable and documented."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How should I treat empty strings and NULL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Decide once and apply it everywhere. A common rule is to convert blank strings to NULL with NULLIF(TRIM(col), ''), so that “missing” has one representation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I delete bad rows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Prefer to flag rather than delete. Keep the raw data untouched, record each problem in an issues table and exclude error-level rows through a view, so the decision stays visible and reversible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why load every column as text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because type inference fails on dirty data: one invalid value can abort the import or be silently converted. Loading as text preserves the original, and you cast to proper types only after validating the format."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#0563bb; --primary-dark:#0352a0; --text:#2c3e50; --text-light:#666; --border:#e8ecf0; --bg-light:#f8fafc; --tag-bg:#e8f0fb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins',sans-serif; color:var(--text); background:#fff; line-height:1.7; overflow-x:hidden; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-left { display:flex; align-items:center; gap:16px; }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:14px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid var(--primary); transition:all 0.2s; white-space:nowrap; }
+    .back-btn:hover { background:var(--primary); color:#fff; }
+    .breadcrumbs { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-light); }
+    .breadcrumbs a { color:var(--primary); text-decoration:none; }
+    .breadcrumbs a:hover { text-decoration:underline; }
+    .breadcrumbs .sep { color:#ccc; }
+    .breadcrumbs .current { color:var(--text-light); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .top-bar-right { display:flex; align-items:center; gap:4px; }
+    .lang-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 10px; border-radius:14px; border:1.5px solid #0563bb; font-size:12px; font-weight:700; letter-spacing:0.4px; text-decoration:none; transition:all 0.2s; color:#0563bb; background:transparent; }
+    .lang-btn:hover { background:#e8f0fb; }
+    .lang-btn.active { background:#0563bb; color:#fff; cursor:default; pointer-events:none; }
+    .article-hero { width:100%; overflow:hidden; background:linear-gradient(135deg,#e8f0fb 0%,#cfe0f7 100%); }
+    .article-hero-placeholder { height:320px; display:flex; align-items:center; justify-content:center; }
+    .article-hero-placeholder i { font-size:90px; color:var(--primary); opacity:0.2; }
+    .article-wrapper { max-width:760px; margin:0 auto; padding:48px 24px 80px; overflow-x:hidden; }
+    .article-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .tag { background:var(--primary); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-secondary { background:var(--tag-bg); color:var(--primary); }
+    .meta-date,.meta-read { font-size:13px; color:var(--text-light); display:flex; align-items:center; gap:5px; }
+    .meta-read { margin-left:auto; }
+    .meta-date i,.meta-read i { color:var(--primary); }
+    .article-title { font-family:'Raleway',sans-serif; font-size:clamp(24px,4vw,38px); font-weight:700; line-height:1.25; color:var(--text); margin-bottom:16px; }
+    .article-subtitle { font-size:17px; color:var(--text-light); font-weight:400; line-height:1.6; margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .author-block { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:var(--bg-light); border-radius:10px; border-left:3px solid var(--primary); }
+    .author-avatar { width:48px; height:48px; border-radius:50%; flex-shrink:0; overflow:hidden; }
+    .author-avatar img { width:100%; height:100%; object-fit:cover; }
+    .author-info { flex:1; }
+    .author-name { font-weight:600; font-size:15px; }
+    .author-role { font-size:13px; color:var(--text-light); }
+    .author-links { display:flex; gap:10px; }
+    .author-links a { color:var(--text-light); font-size:16px; transition:color 0.2s; }
+    .author-links a:hover { color:var(--primary); }
+    .toc { background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:0 0 40px; }
+    .toc h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    .toc ol { margin:0 0 0 16px; }
+    .toc li { font-size:14px; margin-bottom:6px; }
+    .toc a { color:var(--primary); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .article-content h2 { font-family:'Raleway',sans-serif; font-size:24px; font-weight:700; color:var(--text); margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--tag-bg); }
+    .article-content h3 { font-size:19px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+    .article-content p { font-size:16px; color:#444; line-height:1.8; margin-bottom:18px; }
+    .article-content ul,.article-content ol { margin:0 0 18px 20px; }
+    .article-content li { font-size:16px; color:#444; line-height:1.8; margin-bottom:6px; }
+    .article-content strong { color:var(--text); }
+    .highlight-box { background:var(--bg-light); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; }
+    .highlight-box p { margin:0; color:var(--text); font-style:italic; }
+    .tip-box { background:#f0fdf4; border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#166534; }
+    .warn-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#92400e; }
+    .article-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; overflow-x:auto; display:block; }
+    .article-content th { background:var(--primary); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .article-content td { padding:9px 14px; border-bottom:1px solid var(--border); color:#444; }
+    .article-content tr:nth-child(even) td { background:var(--bg-light); }
+    .article-content code { background:#f0f4f8; color:var(--primary-dark); padding:2px 7px; border-radius:4px; font-size:14px; font-family:'Courier New',monospace; }
+    .article-tags { display:flex; flex-wrap:wrap; gap:8px; margin:40px 0 32px; padding-top:32px; border-top:1px solid var(--border); }
+    .article-tags span { font-size:12px; color:var(--text-light); align-self:center; font-weight:500; }
+    .article-tags a { background:var(--tag-bg); color:var(--primary); font-size:13px; font-weight:500; padding:4px 12px; border-radius:20px; text-decoration:none; transition:all 0.2s; }
+    .article-tags a:hover { background:var(--primary); color:#fff; }
+    .article-nav { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px; }
+    .article-nav a { display:flex; flex-direction:column; gap:4px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:all 0.2s; }
+    .article-nav a:hover { border-color:var(--primary); background:var(--bg-light); }
+    .article-nav a.next { text-align:right; }
+    .article-nav .nav-label { font-size:11px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; display:flex; align-items:center; gap:5px; }
+    .article-nav a.next .nav-label { justify-content:flex-end; }
+    .article-nav .nav-title { font-size:14px; font-weight:600; color:var(--primary); line-height:1.4; }
+    .article-footer { background:#f8fafc; border-top:1px solid #e8ecf0; padding:40px 24px 32px; text-align:center; }
+    .footer-social { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
+    .footer-social a { width:42px; height:42px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; text-decoration:none; transition:all 0.25s; }
+    .footer-social a:hover { background:#0352a0; transform:translateY(-3px); }
+    .footer-copy { font-size:13px; color:#666; line-height:2; }
+    .footer-copy a { color:#0563bb; text-decoration:none; }
+    .back-to-main { margin-top:22px; }
+    .back-to-main a { display:inline-flex; align-items:center; gap:8px; color:#0563bb; text-decoration:none; font-weight:500; font-size:15px; border:1px solid #e8ecf0; padding:10px 24px; border-radius:25px; transition:all 0.2s; background:#fff; }
+    .back-to-main a:hover { background:#0563bb; color:#fff; border-color:#0563bb; }
+    #scrollTopBtn { position:fixed; bottom:28px; right:24px; z-index:999; width:44px; height:44px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; box-shadow:0 4px 16px rgba(5,99,187,0.4); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; }
+    #scrollTopBtn.visible { opacity:1; pointer-events:auto; }
+    #scrollTopBtn:hover { background:#0352a0; transform:translateY(-3px); }
+    @media (max-width:600px) { .top-bar{padding:0 16px;} .breadcrumbs{display:none;} .article-wrapper{padding:32px 16px 60px;} .article-nav{grid-template-columns:1fr;} .article-nav a.next{text-align:left;} .article-nav a.next .nav-label{justify-content:flex-start;} .author-links{display:none;} #scrollTopBtn{bottom:18px;right:14px;width:40px;height:40px;font-size:20px;} }
+  
+    pre { background:#1e2a3a; color:#e2e8f0; border-radius:10px; padding:20px 22px; margin:24px 0; overflow-x:auto; font-size:13px; font-family:'Courier New',monospace; line-height:1.7; white-space:pre; -webkit-overflow-scrolling:touch; }
+    .article-content pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+    .article-content ul.related { list-style:none; margin-left:0; }
+    .article-content ul.related li { margin-bottom:10px; }
+    .article-content ul.related a { color:var(--primary); text-decoration:none; font-weight:500; }
+    .article-content ul.related a:hover { text-decoration:underline; }
+    .tip-box.takeaways ul { margin:8px 0 0 18px; }
+    .tip-box.takeaways li { font-size:15px; color:#166534; margin-bottom:4px; }
+    .tip-box.takeaways strong { color:#14532d; }
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E01F5VDKVM"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-E01F5VDKVM');</script>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-bar-left">
+    <a href="index.html" class="back-btn"><i class="bi bi-arrow-left"></i> Back</a>
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="index.html">Blog</a><span class="sep">›</span>
+      <a href="index.html">Articles</a><span class="sep">›</span>
+      <span class="current">SQL Data Cleaning 2026</span>
+    </nav>
+  </div>
+  <div class="top-bar-right">
+    <a href="2026-11-18-sql-data-cleaning-pipeline.html" class="lang-btn active" aria-current="page" title="English">EN</a>
+    <a href="2026-11-18-sql-data-cleaning-pipeline-ua.html" class="lang-btn" title="Українська">UA</a>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <div class="article-hero-placeholder"><i class="bi bi-funnel"></i></div>
+</div>
+
+<main class="article-wrapper">
+
+  <div class="article-meta">
+    <span class="tag">SQL</span>
+    <span class="tag tag-secondary">Data Cleaning</span>
+    <span class="tag tag-secondary">Data Quality</span>
+    <span class="meta-date"><i class="bi bi-calendar3"></i> <time datetime="2026-11-18">2026-11-18</time></span>
+    <span class="meta-read"><i class="bi bi-clock"></i> 12 min</span>
+  </div>
+
+  <h1 class="article-title">SQL Data Cleaning in 2026: A Repeatable Pipeline From Raw CSV to a Clean Dataset and an Anomaly Report</h1>
+  <p class="article-subtitle">Cleaning data is where analysts spend much of their time — and where silent mistakes are born. The remedy is not cleverer queries; it is a pipeline you can rerun: raw data that is never edited, every transformation in a script, every problem recorded in a table, and row counts that add up. This guide builds one from a CSV file to a clean dataset and an anomaly report, in plain SQL tested on PostgreSQL 16, with notes for MySQL 8.</p>
+
+  <div class="author-block">
+    <div class="author-avatar"><img src="../assets/img/profile-img.webp" alt="Isachenko Andrii"></div>
+    <div class="author-info">
+      <div class="author-name">Isachenko Andrii</div>
+      <div class="author-role">Data Analyst · Open to work</div>
+    </div>
+    <div class="author-links">
+      <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>
+      <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener"><i class="bi bi-github"></i></a>
+      <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a>
+    </div>
+  </div>
+
+  <div class="tip-box takeaways"><strong>Key takeaways</strong><ul><li><strong>Load the CSV as TEXT first</strong> and never edit it; clean in stages (raw → staging → clean) so each step can be inspected.</li><li><strong>Never fix silently:</strong> write each problem to a <code>dq_issues</code> table with a severity, so the cleaning is auditable.</li><li><strong>Deduplicate with <code>ROW_NUMBER()</code></strong> and an explicit, documented rule — for example “keep the latest record per key”.</li><li><strong>Reconcile the counts:</strong> raw rows = removed rows + clean rows. If the numbers don't add up, data was lost.</li><li>Keep numbered, rerunnable scripts in a Git project and share the anomaly report together with the cleaned data.</li></ul></div>
+
+  <div class="toc">
+    <h4>📋 Table of Contents</h4>
+    <ol>
+      <li><a href="#why">Why Cleaning Must Be a Pipeline</a></li>
+      <li><a href="#structure">Project Structure</a></li>
+      <li><a href="#load">Step 1: Load Raw Data as Text</a></li>
+      <li><a href="#profile">Step 2: Profile Before You Clean</a></li>
+      <li><a href="#clean">Step 3: Standardize, Cast and Deduplicate</a></li>
+      <li><a href="#checks">Step 4: Record Every Anomaly</a></li>
+      <li><a href="#report">Step 5: Reconcile and Report</a></li>
+      <li><a href="#dialects">PostgreSQL vs MySQL: Syntax Differences</a></li>
+      <li><a href="#practice">Good Practice, and Where AI Helps</a></li>
+      <li><a href="#faq">Frequently asked questions</a></li>
+      <li><a href="#related">Related reading</a></li>
+    </ol>
+  </div>
+
+  <article class="article-content">
+
+
+  <h2 id="why">Why Cleaning Must Be a Pipeline</h2>
+  <p><strong>Data cleaning</strong> is the process of detecting and correcting errors, inconsistencies and gaps in a dataset so that analysis can be trusted. Done by hand in a spreadsheet, it cannot be repeated, reviewed or explained. Done as a pipeline of SQL scripts, it has three properties that matter:</p>
+  <ul>
+    <li><strong>Repeatable:</strong> next month's file goes through exactly the same steps.</li>
+    <li><strong>Auditable:</strong> every changed or rejected row can be traced to a rule.</li>
+    <li><strong>Reconcilable:</strong> you can prove that nothing disappeared unexplained.</li>
+  </ul>
+  <p>This is the practical side of the principles in the <a href="2026-09-06-data-governance-ai-era.html">data governance</a> article: ownership, documented rules and continuous quality checks — applied to one CSV file. It also makes an excellent portfolio project, as described in the <a href="2026-10-28-data-analyst-skills-portfolio-2026.html">analyst skills article</a>.</p>
+
+  <h2 id="structure">Project Structure</h2>
+  <p>A simple, conventional layout makes the project easy to review on GitHub:</p>
+  <pre><code>orders-cleaning/
+├── README.md                 what the project is, how to run it, key decisions
+├── data/
+│   ├── raw/orders.csv        the original file - never edited
+│   └── processed/            exports of the clean dataset
+├── sql/
+│   ├── 01_load_raw.sql       load everything as TEXT
+│   ├── 02_profile.sql        counts, blanks, spelling variants
+│   ├── 03_clean.sql          standardize, cast, deduplicate
+│   ├── 04_quality_checks.sql one row per problem in dq_issues
+│   └── 05_report.sql         reconciliation + issue summary
+├── docs/
+│   ├── data_dictionary.md    each column: meaning, type, allowed values
+│   └── cleaning_rules.md     every rule and the reason for it
+├── reports/                  the anomaly report you share with the data owner
+└── run_all.sh                runs the five scripts in order, stops on error</code></pre>
+  <p>The sample file used below has 18 data rows with deliberately planted problems: duplicate orders, blank keys, spelling variants (<code>UA</code>, <code>ukraine</code>, <code>Garden </code>), currency symbols and thousands separators in prices, an impossible date, a future date, a negative quantity and an extreme price. Here is an excerpt:</p>
+  <pre><code>order_id,customer_email,order_date,country,category,quantity,unit_price,status
+1001,anna@example.com,2026-10-01,UA,Home,2,19.99,Completed
+1002,  Oleh@Example.com ,2026-10-01,ukraine,Garden,1,$45.50,completed
+1003,maria@example.com,2026-10-02,PL,Home,3,&quot;1,200.50&quot;,Completed
+1004,,2026-10-02,pl ,Toys,1,15.00,COMPLETED
+1005,ivan@example,2026-10-03,UA,Toys,-2,12.00,Completed
+1006,kate@example.com,31/02/2026,UA,Garden,1,30.00,Completed</code></pre>
+
+  <h2 id="load">Step 1: Load Raw Data as Text</h2>
+  <p>Load every column as <code>TEXT</code>. If you let the database guess types, a single bad value such as <code>31/02/2026</code> makes the whole import fail — or worse, gets silently converted. Loading as text keeps the original exactly as received, and gives every row a stable number so that each issue can point back to the source line.</p>
+  <pre><code>-- 01_load_raw.sql: load the CSV exactly as it is. Every column is TEXT on purpose.
+DROP TABLE IF EXISTS raw_orders CASCADE;
+CREATE TABLE raw_orders (
+    order_id TEXT, customer_email TEXT, order_date TEXT, country TEXT,
+    category TEXT, quantity TEXT, unit_price TEXT, status TEXT
+);
+
+\copy raw_orders FROM &#x27;data/raw/orders.csv&#x27; WITH (FORMAT csv, HEADER true)
+
+-- a stable row number lets every issue point back to the source file (source line = raw_row + 1)
+ALTER TABLE raw_orders ADD COLUMN raw_row BIGINT GENERATED ALWAYS AS IDENTITY;</code></pre>
+
+  <h2 id="profile">Step 2: Profile Before You Clean</h2>
+  <p>Count first, fix later. Profiling queries tell you what kinds of dirt you actually have — and they become the first lines of your cleaning rules.</p>
+  <pre><code>-- 02_profile.sql: look before you clean
+SELECT count(*)                                                        AS total_rows,
+       count(*) FILTER (WHERE trim(coalesce(order_id, &#x27;&#x27;))       = &#x27;&#x27;) AS blank_order_id,
+       count(*) FILTER (WHERE trim(coalesce(customer_email, &#x27;&#x27;)) = &#x27;&#x27;) AS blank_email,
+       count(DISTINCT order_id)                                        AS distinct_order_ids
+FROM raw_orders;
+
+-- spelling variants hide here: &#x27;Home&#x27;, &#x27;home&#x27;, &#x27;Garden &#x27; ...
+SELECT category, count(*) AS n FROM raw_orders GROUP BY category ORDER BY category;</code></pre>
+  <p>On the sample, the second query already shows the problem: <code>Home</code> (7) and <code>home</code> (1), <code>Garden</code> (5) and <code>Garden </code> with a trailing space (1) are counted as different categories.</p>
+
+  <h2 id="clean">Step 3: Standardize, Cast and Deduplicate</h2>
+  <p>Cleaning happens in two layers. The <strong>staging</strong> table trims, lower-cases, converts blanks to <code>NULL</code> with <code>NULLIF(TRIM(...), '')</code>, maps spelling variants through a small lookup table and converts types <em>only after validating the format</em>, so bad values become <code>NULL</code> instead of crashing the script. The <strong>clean</strong> table then keeps one row per order using <code>ROW_NUMBER()</code>:</p>
+  <pre><code>-- 03_clean.sql: raw (all text) -&gt; staging (typed, standardized) -&gt; clean (one row per order)
+DROP TABLE IF EXISTS country_map CASCADE;
+CREATE TABLE country_map (raw_value TEXT PRIMARY KEY, iso TEXT NOT NULL);
+INSERT INTO country_map VALUES
+    (&#x27;ua&#x27;,&#x27;UA&#x27;), (&#x27;ukraine&#x27;,&#x27;UA&#x27;), (&#x27;pl&#x27;,&#x27;PL&#x27;), (&#x27;poland&#x27;,&#x27;PL&#x27;), (&#x27;de&#x27;,&#x27;DE&#x27;), (&#x27;germany&#x27;,&#x27;DE&#x27;);
+
+DROP TABLE IF EXISTS stg_orders CASCADE;
+CREATE TABLE stg_orders AS
+SELECT
+    r.raw_row,
+    NULLIF(trim(r.order_id), &#x27;&#x27;)                                    AS order_id,
+    NULLIF(lower(trim(r.customer_email)), &#x27;&#x27;)                       AS customer_email,
+    CASE WHEN trim(r.order_date) ~ &#x27;^\d{4}-\d{2}-\d{2}$&#x27;
+          AND pg_input_is_valid(trim(r.order_date), &#x27;date&#x27;)
+         THEN trim(r.order_date)::date END                          AS order_date,
+    m.iso                                                           AS country,
+    initcap(NULLIF(trim(r.category), &#x27;&#x27;))                           AS category,
+    CASE WHEN trim(r.quantity) ~ &#x27;^-?\d+$&#x27; THEN trim(r.quantity)::int END AS quantity,
+    CASE WHEN regexp_replace(trim(r.unit_price), &#x27;[$,]&#x27;, &#x27;&#x27;, &#x27;g&#x27;) ~ &#x27;^\d+(\.\d+)?$&#x27;
+         THEN regexp_replace(trim(r.unit_price), &#x27;[$,]&#x27;, &#x27;&#x27;, &#x27;g&#x27;)::numeric(12,2) END AS unit_price,
+    lower(NULLIF(trim(r.status), &#x27;&#x27;))                               AS status
+FROM raw_orders r
+LEFT JOIN country_map m ON m.raw_value = lower(trim(r.country));
+
+-- rule: one row per order_id; keep the latest record (latest date, then latest line)
+DROP TABLE IF EXISTS clean_orders CASCADE;
+CREATE TABLE clean_orders AS
+WITH ranked AS (
+    SELECT s.*,
+           row_number() OVER (PARTITION BY order_id
+                              ORDER BY order_date DESC NULLS LAST, raw_row DESC) AS rn
+    FROM stg_orders s
+    WHERE order_id IS NOT NULL
+)
+SELECT raw_row, order_id, customer_email, order_date, country, category, quantity, unit_price, status
+FROM ranked
+WHERE rn = 1;</code></pre>
+  <p>The deduplication rule — “latest date, then latest line wins” — is a business decision. Write it in <code>docs/cleaning_rules.md</code> so the data owner can challenge it. After this step, order <code>1002</code> has a lower-cased e-mail, country <code>UA</code> and price <code>45.50</code> (from <code>$45.50</code>); order <code>1003</code> has price <code>1200.50</code> (from <code>"1,200.50"</code>); and of the two <code>1011</code> records, the later one (price 27.00) is kept.</p>
+
+  <h2 id="checks">Step 4: Record Every Anomaly</h2>
+  <p>Cleaning scripts should not hide what they found. Each check inserts rows into one <code>dq_issues</code> table with a check name, a severity and the offending value. Errors make a row unusable; warnings only flag it for review. The final view, <code>analysis_orders</code>, gives analysts the clean rows with no error-level issue.</p>
+  <pre><code>-- 04_quality_checks.sql: every problem becomes a row in dq_issues (nothing is fixed silently)
+DROP TABLE IF EXISTS dq_issues CASCADE;
+CREATE TABLE dq_issues (raw_row BIGINT, check_name TEXT, severity TEXT, value TEXT, note TEXT);
+
+INSERT INTO dq_issues
+SELECT raw_row, &#x27;missing_order_id&#x27;, &#x27;error&#x27;, NULL, &#x27;row dropped: no key&#x27;
+FROM stg_orders WHERE order_id IS NULL;
+
+INSERT INTO dq_issues
+SELECT s.raw_row, &#x27;duplicate_order_id&#x27;, &#x27;warning&#x27;, s.order_id, &#x27;duplicate/older record removed&#x27;
+FROM stg_orders s
+WHERE s.order_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM clean_orders c WHERE c.raw_row = s.raw_row);
+
+INSERT INTO dq_issues
+SELECT r.raw_row, &#x27;invalid_date&#x27;, &#x27;error&#x27;, r.order_date, &#x27;not an ISO date (YYYY-MM-DD)&#x27;
+FROM raw_orders r JOIN stg_orders s USING (raw_row) WHERE s.order_date IS NULL;
+
+INSERT INTO dq_issues
+SELECT raw_row, &#x27;future_date&#x27;, &#x27;error&#x27;, order_date::text, &#x27;date is in the future&#x27;
+FROM clean_orders WHERE order_date &gt; CURRENT_DATE;
+
+INSERT INTO dq_issues
+SELECT raw_row, &#x27;invalid_quantity&#x27;, &#x27;error&#x27;, quantity::text, &#x27;missing, non-numeric or not positive&#x27;
+FROM clean_orders WHERE quantity IS NULL OR quantity &lt;= 0;
+
+INSERT INTO dq_issues
+SELECT c.raw_row, &#x27;invalid_price&#x27;, &#x27;error&#x27;, r.unit_price, &#x27;not a valid amount&#x27;
+FROM clean_orders c JOIN raw_orders r USING (raw_row) WHERE c.unit_price IS NULL;
+
+INSERT INTO dq_issues
+SELECT raw_row, &#x27;missing_email&#x27;, &#x27;warning&#x27;, NULL, &#x27;customer cannot be matched&#x27;
+FROM clean_orders WHERE customer_email IS NULL;
+
+INSERT INTO dq_issues
+SELECT raw_row, &#x27;invalid_email&#x27;, &#x27;warning&#x27;, customer_email, &#x27;does not look like an email&#x27;
+FROM clean_orders WHERE customer_email IS NOT NULL AND customer_email !~ &#x27;^[^@\s]+@[^@\s]+\.[^@\s]+$&#x27;;
+
+INSERT INTO dq_issues
+SELECT c.raw_row, &#x27;unmapped_country&#x27;, &#x27;warning&#x27;, r.country, &#x27;add it to country_map&#x27;
+FROM clean_orders c JOIN raw_orders r USING (raw_row) WHERE c.country IS NULL;
+
+-- price outliers: above Q3 + 3 * IQR (flagged for review, not deleted)
+WITH q AS (
+    SELECT percentile_cont(0.25) WITHIN GROUP (ORDER BY unit_price) AS q1,
+           percentile_cont(0.75) WITHIN GROUP (ORDER BY unit_price) AS q3
+    FROM clean_orders
+)
+INSERT INTO dq_issues
+SELECT c.raw_row, &#x27;price_outlier&#x27;, &#x27;warning&#x27;, c.unit_price::text, &#x27;above Q3 + 3*IQR&#x27;
+FROM clean_orders c, q WHERE c.unit_price &gt; q.q3 + 3 * (q.q3 - q.q1);
+
+-- the view analysts should use: clean rows without any error-level issue
+DROP VIEW IF EXISTS analysis_orders;
+CREATE VIEW analysis_orders AS
+SELECT c.* FROM clean_orders c
+WHERE NOT EXISTS (SELECT 1 FROM dq_issues i WHERE i.raw_row = c.raw_row AND i.severity = &#x27;error&#x27;);</code></pre>
+  <div class="tip-box">✅ Add one deliberately bad row to your test file for every check you write. If a check never fires on the test data, you don't know that it works.</div>
+
+  <h2 id="report">Step 5: Reconcile and Report</h2>
+  <p>The report answers two questions: “did every row go somewhere?” and “what was wrong with the data?”</p>
+  <pre><code>-- 05_report.sql: reconciliation + issue summary (this is your cleaning log)
+SELECT metric, n FROM (
+    SELECT 1 AS ord, &#x27;raw rows&#x27;                      AS metric, count(*) AS n FROM raw_orders
+    UNION ALL SELECT 2, &#x27;removed: missing order_id&#x27;, count(*) FROM dq_issues WHERE check_name = &#x27;missing_order_id&#x27;
+    UNION ALL SELECT 3, &#x27;removed: duplicates&#x27;,       count(*) FROM dq_issues WHERE check_name = &#x27;duplicate_order_id&#x27;
+    UNION ALL SELECT 4, &#x27;clean rows&#x27;,                count(*) FROM clean_orders
+    UNION ALL SELECT 5, &#x27;usable rows (no errors)&#x27;,   count(*) FROM analysis_orders
+) t ORDER BY ord;
+
+SELECT check_name, severity, count(*) AS issues
+FROM dq_issues GROUP BY check_name, severity
+ORDER BY severity, issues DESC, check_name;</code></pre>
+  <p>Running the pipeline on the sample file in PostgreSQL 16 produced this reconciliation (18 = 1 + 2 + 15):</p>
+  <table>
+    <tr><th>Metric</th><th>Rows</th></tr>
+    <tr><td>raw rows</td><td>18</td></tr>
+    <tr><td>removed: missing order_id</td><td>1</td></tr>
+    <tr><td>removed: duplicates</td><td>2</td></tr>
+    <tr><td>clean rows</td><td>15</td></tr>
+    <tr><td>usable rows (no errors)</td><td>11</td></tr>
+  </table>
+  <p>And this issue summary, which is the core of the anomaly report you send to the data owner:</p>
+  <table>
+    <tr><th>Check</th><th>Severity</th><th>Issues</th></tr>
+    <tr><td>future_date, invalid_date, invalid_price, invalid_quantity, missing_order_id</td><td>error</td><td>1 each</td></tr>
+    <tr><td>duplicate_order_id</td><td>warning</td><td>2</td></tr>
+    <tr><td>price_outlier</td><td>warning</td><td>2</td></tr>
+    <tr><td>invalid_email, missing_email, unmapped_country</td><td>warning</td><td>1 each</td></tr>
+  </table>
+  <p>Because each issue stores <code>raw_row</code>, you can tell the data owner exactly which source lines to fix — for instance line 7 (<code>31/02/2026</code>) or line 9 (price <code>abc</code>). Note that <code>future_date</code> depends on today's date: the check is correct, but its result will change over time.</p>
+
+  <h2 id="dialects">PostgreSQL vs MySQL: Syntax Differences</h2>
+  <p>The scripts above were run on PostgreSQL 16. The logic ports to MySQL 8.0+ (which supports CTEs and window functions), but several functions differ. These notes follow the MySQL 8 documentation; test them on your version before relying on them.</p>
+  <table>
+    <tr><th>Task</th><th>PostgreSQL</th><th>MySQL 8.0+</th></tr>
+    <tr><td>Load a CSV</td><td><code>\copy t FROM 'f.csv' WITH (FORMAT csv, HEADER true)</code></td><td><code>LOAD DATA LOCAL INFILE 'f.csv' INTO TABLE t FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' IGNORE 1 LINES</code> (needs <code>local_infile</code> enabled)</td></tr>
+    <tr><td>Stable row number</td><td><code>GENERATED ALWAYS AS IDENTITY</code></td><td><code>BIGINT AUTO_INCREMENT PRIMARY KEY</code> in the table definition</td></tr>
+    <tr><td>Regex test</td><td><code>col ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'</code></td><td><code>col REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'</code></td></tr>
+    <tr><td>Safe date parsing</td><td>Regex + <code>pg_input_is_valid(x, 'date')</code> (PostgreSQL 16+)</td><td><code>STR_TO_DATE(x, '%Y-%m-%d')</code> — returns NULL for unparseable values; check your <code>sql_mode</code></td></tr>
+    <tr><td>Remove characters</td><td><code>regexp_replace(x, '[$,]', '', 'g')</code></td><td><code>REPLACE(REPLACE(x, '$', ''), ',', '')</code></td></tr>
+    <tr><td>Title case</td><td><code>initcap(x)</code></td><td>No built-in: <code>CONCAT(UPPER(LEFT(x,1)), LOWER(SUBSTRING(x,2)))</code></td></tr>
+    <tr><td>Conditional count</td><td><code>count(*) FILTER (WHERE …)</code></td><td><code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code></td></tr>
+    <tr><td>Percentiles (IQR outliers)</td><td><code>percentile_cont(0.25) WITHIN GROUP (ORDER BY x)</code></td><td>Not available — use <code>NTILE</code>/<code>ROW_NUMBER</code> or compute quartiles in Python</td></tr>
+  </table>
+
+  <h2 id="practice">Good Practice, and Where AI Helps</h2>
+  <ul>
+    <li><strong>Never overwrite raw data.</strong> Make <code>data/raw</code> read-only and keep the file's checksum in the README.</li>
+    <li><strong>Make scripts idempotent.</strong> <code>DROP TABLE IF EXISTS</code> at the top lets you rerun everything safely.</li>
+    <li><strong>Document assumptions.</strong> Date format, currency, dedup rule, country mapping — each belongs in <code>cleaning_rules.md</code>.</li>
+    <li><strong>Fail loudly.</strong> <code>ON_ERROR_STOP</code> in the runner means a broken step never produces a half-clean dataset.</li>
+    <li><strong>Use AI as a drafting assistant, not an authority.</strong> A language model — even a small local one, as in the <a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">small agentic models article</a> — can draft a regular expression or a <code>CASE</code> expression quickly, but you must test it against rows you planted yourself.</li>
+  </ul>
+  <div class="highlight-box"><p>A cleaning pipeline is finished when a stranger can clone the repository, run one command and get the same clean table and the same anomaly report. The next article shows how to analyze the resulting data quickly, even when the file has millions of rows and the computer is modest.</p></div>
+
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <h3>Should I clean data in SQL or in Python?</h3>
+  <p>Either works. SQL is a good fit when the data already lives in a database and the changes are set-based (trim, map, deduplicate, validate). Python is easier for complex parsing. What matters most is that the process is scripted, repeatable and documented.</p>
+  <h3>How should I treat empty strings and NULL?</h3>
+  <p>Decide once and apply it everywhere. A common rule is to convert blank strings to NULL with NULLIF(TRIM(col), ''), so that “missing” has one representation.</p>
+  <h3>Should I delete bad rows?</h3>
+  <p>Prefer to flag rather than delete. Keep the raw data untouched, record each problem in an issues table and exclude error-level rows through a view, so the decision stays visible and reversible.</p>
+  <h3>Why load every column as text?</h3>
+  <p>Because type inference fails on dirty data: one invalid value can abort the import or be silently converted. Loading as text preserves the original, and you cast to proper types only after validating the format.</p>
+
+  <h2 id="related">Related reading</h2>
+  <ul class="related"><li><a href="2026-09-06-data-governance-ai-era.html">Data Governance in the AI Era 2026: Data Quality Is the New Bottleneck</a></li><li><a href="2026-10-28-data-analyst-skills-portfolio-2026.html">Data Analyst Skills in 2026: What Employers Ask For and How to Prove It With a Portfolio</a></li><li><a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">Small Agentic LLMs for Weak PCs and Home Laptops 2026: Fara-7B and Alternatives for Data Analysts</a></li></ul>
+
+  </article>
+
+  <div class="article-tags">
+    <span>Tags:</span>
+    <a href="index.html">SQL</a>
+    <a href="index.html">Data Cleaning</a>
+    <a href="index.html">Data Quality</a>
+    <a href="index.html">PostgreSQL</a>
+    <a href="index.html">ROW_NUMBER</a>
+  </div>
+
+  <nav class="article-nav">
+    <a href="index.html" class="prev">
+      <span class="nav-label"><i class="bi bi-arrow-left"></i> All Articles</span>
+      <span class="nav-title">Back to articles</span>
+    </a>
+    <a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b.html" class="next">
+      <span class="nav-label">Previous <i class="bi bi-arrow-right"></i></span>
+      <span class="nav-title">Small Agentic LLMs for Weak PCs</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="article-footer">
+  <div class="footer-social">
+    <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+    <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+    <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+    <a href="mailto:andrii.isachenko@gmail.com" target="_blank"><i class="bi bi-envelope"></i></a>
+  </div>
+  <div class="footer-copy">
+    <span>Copyright <a href="https://isachenko-andrii.github.io/index.html">Isachenko Andrii</a> All Rights Reserved</span><br>
+    <span>Designed by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span>
+  </div>
+  <div class="back-to-main">
+    <a href="../index.html"><i class="bi bi-house"></i> Back to home page</a>
+  </div>
+</footer>
+
+<a href="#" id="scrollTopBtn" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+<script>
+(function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(!b)return;
+  window.addEventListener('scroll',function(){b.classList.toggle('visible',window.pageYOffset>320);},{passive:true});
+  b.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>
