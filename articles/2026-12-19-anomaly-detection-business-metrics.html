@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Anomaly Detection for Business Metrics 2026: From Z-Score to Alerts People Actually Trust | Isachenko Andrii</title>
+  <meta name="description" content="Detect real incidents in daily business metrics: why z-scores fail, a robust weekday baseline tested on 20 simulations, and rules against alert fatigue.">
+  <meta name="keywords" content="anomaly detection, business metrics monitoring, robust z-score, MAD, weekday seasonality, alert fatigue, KPI monitoring, time series anomalies, data analyst, Python">
+  <meta name="author" content="Isachenko Andrii">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html">
+  <link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html">
+  <link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html">
+  <link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html">
+
+  <meta property="og:type"                content="article">
+  <meta property="og:url"                 content="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html">
+  <meta property="og:title"               content="Anomaly Detection for Business Metrics 2026">
+  <meta property="og:description"         content="Why z-scores raise false alarms, how a robust weekday baseline catches 74% of simulated incidents with fewer alerts, and how to avoid alert fatigue.">
+  <meta property="og:image"               content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta property="og:image:alt"           content="Andrii Isachenko, data analyst — portrait photo">
+  <meta property="og:image:width"         content="1200">
+  <meta property="og:image:height"        content="630">
+  <meta property="og:locale"              content="en_US">
+  <meta property="article:published_time" content="2026-12-19T00:00:00Z">
+  <meta property="article:modified_time"  content="2026-12-19T00:00:00Z">
+  <meta property="article:author"         content="Isachenko Andrii">
+  <meta property="article:section"        content="Monitoring">
+  <meta property="article:tag" content="Anomaly Detection">
+  <meta property="article:tag" content="KPI Monitoring">
+  <meta property="article:tag" content="Robust Statistics">
+  <meta property="article:tag" content="Alerting">
+  <meta property="article:tag" content="Python">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="Anomaly Detection for Business Metrics 2026">
+  <meta name="twitter:description" content="Why z-scores raise false alarms, how a robust weekday baseline catches 74% of simulated incidents with fewer alerts, and how to avoid alert fatigue.">
+  <meta name="twitter:image"       content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta name="twitter:image:alt"   content="Andrii Isachenko, data analyst — portrait photo">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html"
+      },
+      "headline": "Anomaly Detection for Business Metrics 2026: From Z-Score to Alerts People Actually Trust",
+      "description": "Detect real incidents in daily business metrics: why z-scores fail, a robust weekday baseline tested on 20 simulations, and rules against alert fatigue.",
+      "inLanguage": "en",
+      "datePublished": "2026-12-19T00:00:00Z",
+      "dateModified": "2026-12-19T00:00:00Z",
+      "author": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "keywords": "anomaly detection, business metrics monitoring, robust z-score, MAD, weekday seasonality, alert fatigue, KPI monitoring, time series anomalies, data analyst, Python",
+      "articleSection": "Monitoring",
+      "wordCount": 1742,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Anomaly detection"
+        },
+        {
+          "@type": "Thing",
+          "name": "KPI monitoring"
+        },
+        {
+          "@type": "Thing",
+          "name": "Robust statistics"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://isachenko-andrii.github.io/articles/index.html",
+        "name": "Isachenko Andrii — Articles"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".article-title",
+          ".takeaways"
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://isachenko-andrii.github.io/#person",
+      "name": "Andrii Isachenko",
+      "alternateName": [
+        "Ісаченко Андрій",
+        "Isachenko Andrii"
+      ],
+      "url": "https://isachenko-andrii.github.io",
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "jobTitle": "Data Analyst",
+      "nationality": {
+        "@type": "Country",
+        "name": "Ukraine"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/isachenko-andrii/",
+        "https://github.com/isachenko-andrii",
+        "https://t.me/isachenko_andrii"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://isachenko-andrii.github.io/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://isachenko-andrii.github.io/articles/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Anomaly Detection 2026",
+          "item": "https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is anomaly detection in business metrics?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the automatic flagging of values that deviate from what is normal for a metric — for example a sudden drop in daily orders — so that people can investigate incidents quickly instead of discovering them in a weekly report."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is a plain z-score a poor choice for daily business data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Business metrics usually have weekly seasonality and trend, and past incidents inflate the standard deviation. A plain z-score compares every day with one overall average, so it raises alarms on normal weekends and can miss moderate incidents."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a robust z-score?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A robust (modified) z-score replaces the mean and standard deviation with the median and the median absolute deviation (MAD), so a handful of extreme past values barely change the scale of normal variation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I avoid alert fatigue?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Exclude known events, require a minimum business effect, use severity levels, name an owner and a runbook for each alert, check data health separately and review every alert monthly as real, false or unclear."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#0563bb; --primary-dark:#0352a0; --text:#2c3e50; --text-light:#666; --border:#e8ecf0; --bg-light:#f8fafc; --tag-bg:#e8f0fb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins',sans-serif; color:var(--text); background:#fff; line-height:1.7; overflow-x:hidden; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-left { display:flex; align-items:center; gap:16px; }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:14px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid var(--primary); transition:all 0.2s; white-space:nowrap; }
+    .back-btn:hover { background:var(--primary); color:#fff; }
+    .breadcrumbs { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-light); }
+    .breadcrumbs a { color:var(--primary); text-decoration:none; }
+    .breadcrumbs a:hover { text-decoration:underline; }
+    .breadcrumbs .sep { color:#ccc; }
+    .breadcrumbs .current { color:var(--text-light); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .top-bar-right { display:flex; align-items:center; gap:4px; }
+    .lang-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 10px; border-radius:14px; border:1.5px solid #0563bb; font-size:12px; font-weight:700; letter-spacing:0.4px; text-decoration:none; transition:all 0.2s; color:#0563bb; background:transparent; }
+    .lang-btn:hover { background:#e8f0fb; }
+    .lang-btn.active { background:#0563bb; color:#fff; cursor:default; pointer-events:none; }
+    .article-hero { width:100%; overflow:hidden; background:linear-gradient(135deg,#e8f0fb 0%,#cfe0f7 100%); }
+    .article-hero-placeholder { height:320px; display:flex; align-items:center; justify-content:center; }
+    .article-hero-placeholder i { font-size:90px; color:var(--primary); opacity:0.2; }
+    .article-wrapper { max-width:760px; margin:0 auto; padding:48px 24px 80px; overflow-x:hidden; }
+    .article-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .tag { background:var(--primary); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-secondary { background:var(--tag-bg); color:var(--primary); }
+    .meta-date,.meta-read { font-size:13px; color:var(--text-light); display:flex; align-items:center; gap:5px; }
+    .meta-read { margin-left:auto; }
+    .meta-date i,.meta-read i { color:var(--primary); }
+    .article-title { font-family:'Raleway',sans-serif; font-size:clamp(24px,4vw,38px); font-weight:700; line-height:1.25; color:var(--text); margin-bottom:16px; }
+    .article-subtitle { font-size:17px; color:var(--text-light); font-weight:400; line-height:1.6; margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .author-block { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:var(--bg-light); border-radius:10px; border-left:3px solid var(--primary); }
+    .author-avatar { width:48px; height:48px; border-radius:50%; flex-shrink:0; overflow:hidden; }
+    .author-avatar img { width:100%; height:100%; object-fit:cover; }
+    .author-info { flex:1; }
+    .author-name { font-weight:600; font-size:15px; }
+    .author-role { font-size:13px; color:var(--text-light); }
+    .author-links { display:flex; gap:10px; }
+    .author-links a { color:var(--text-light); font-size:16px; transition:color 0.2s; }
+    .author-links a:hover { color:var(--primary); }
+    .toc { background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:0 0 40px; }
+    .toc h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    .toc ol { margin:0 0 0 16px; }
+    .toc li { font-size:14px; margin-bottom:6px; }
+    .toc a { color:var(--primary); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .article-content h2 { font-family:'Raleway',sans-serif; font-size:24px; font-weight:700; color:var(--text); margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--tag-bg); }
+    .article-content h3 { font-size:19px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+    .article-content p { font-size:16px; color:#444; line-height:1.8; margin-bottom:18px; }
+    .article-content ul,.article-content ol { margin:0 0 18px 20px; }
+    .article-content li { font-size:16px; color:#444; line-height:1.8; margin-bottom:6px; }
+    .article-content strong { color:var(--text); }
+    .highlight-box { background:var(--bg-light); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; }
+    .highlight-box p { margin:0; color:var(--text); font-style:italic; }
+    .tip-box { background:#f0fdf4; border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#166534; }
+    .warn-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#92400e; }
+    .article-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; overflow-x:auto; display:block; }
+    .article-content th { background:var(--primary); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .article-content td { padding:9px 14px; border-bottom:1px solid var(--border); color:#444; }
+    .article-content tr:nth-child(even) td { background:var(--bg-light); }
+    .article-content code { background:#f0f4f8; color:var(--primary-dark); padding:2px 7px; border-radius:4px; font-size:14px; font-family:'Courier New',monospace; }
+    .article-tags { display:flex; flex-wrap:wrap; gap:8px; margin:40px 0 32px; padding-top:32px; border-top:1px solid var(--border); }
+    .article-tags span { font-size:12px; color:var(--text-light); align-self:center; font-weight:500; }
+    .article-tags a { background:var(--tag-bg); color:var(--primary); font-size:13px; font-weight:500; padding:4px 12px; border-radius:20px; text-decoration:none; transition:all 0.2s; }
+    .article-tags a:hover { background:var(--primary); color:#fff; }
+    .article-nav { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px; }
+    .article-nav a { display:flex; flex-direction:column; gap:4px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:all 0.2s; }
+    .article-nav a:hover { border-color:var(--primary); background:var(--bg-light); }
+    .article-nav a.next { text-align:right; }
+    .article-nav .nav-label { font-size:11px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; display:flex; align-items:center; gap:5px; }
+    .article-nav a.next .nav-label { justify-content:flex-end; }
+    .article-nav .nav-title { font-size:14px; font-weight:600; color:var(--primary); line-height:1.4; }
+    .article-footer { background:#f8fafc; border-top:1px solid #e8ecf0; padding:40px 24px 32px; text-align:center; }
+    .footer-social { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
+    .footer-social a { width:42px; height:42px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; text-decoration:none; transition:all 0.25s; }
+    .footer-social a:hover { background:#0352a0; transform:translateY(-3px); }
+    .footer-copy { font-size:13px; color:#666; line-height:2; }
+    .footer-copy a { color:#0563bb; text-decoration:none; }
+    .back-to-main { margin-top:22px; }
+    .back-to-main a { display:inline-flex; align-items:center; gap:8px; color:#0563bb; text-decoration:none; font-weight:500; font-size:15px; border:1px solid #e8ecf0; padding:10px 24px; border-radius:25px; transition:all 0.2s; background:#fff; }
+    .back-to-main a:hover { background:#0563bb; color:#fff; border-color:#0563bb; }
+    #scrollTopBtn { position:fixed; bottom:28px; right:24px; z-index:999; width:44px; height:44px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; box-shadow:0 4px 16px rgba(5,99,187,0.4); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; }
+    #scrollTopBtn.visible { opacity:1; pointer-events:auto; }
+    #scrollTopBtn:hover { background:#0352a0; transform:translateY(-3px); }
+    @media (max-width:600px) { .top-bar{padding:0 16px;} .breadcrumbs{display:none;} .article-wrapper{padding:32px 16px 60px;} .article-nav{grid-template-columns:1fr;} .article-nav a.next{text-align:left;} .article-nav a.next .nav-label{justify-content:flex-start;} .author-links{display:none;} #scrollTopBtn{bottom:18px;right:14px;width:40px;height:40px;font-size:20px;} }
+  
+    pre { background:#1e2a3a; color:#e2e8f0; border-radius:10px; padding:20px 22px; margin:24px 0; overflow-x:auto; font-size:13px; font-family:'Courier New',monospace; line-height:1.7; white-space:pre; -webkit-overflow-scrolling:touch; }
+    .article-content pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+    .article-content ul.related { list-style:none; margin-left:0; }
+    .article-content ul.related li { margin-bottom:10px; }
+    .article-content ul.related a { color:var(--primary); text-decoration:none; font-weight:500; }
+    .article-content ul.related a:hover { text-decoration:underline; }
+    .tip-box.takeaways ul { margin:8px 0 0 18px; }
+    .tip-box.takeaways li { font-size:15px; color:#166534; margin-bottom:4px; }
+    .tip-box.takeaways strong { color:#14532d; }
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E01F5VDKVM"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-E01F5VDKVM');</script>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-bar-left">
+    <a href="index.html" class="back-btn"><i class="bi bi-arrow-left"></i> Back</a>
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="index.html">Blog</a><span class="sep">›</span>
+      <a href="index.html">Articles</a><span class="sep">›</span>
+      <span class="current">Anomaly Detection 2026</span>
+    </nav>
+  </div>
+  <div class="top-bar-right">
+    <a href="2026-12-19-anomaly-detection-business-metrics.html" class="lang-btn active" aria-current="page" title="English">EN</a>
+    <a href="2026-12-19-anomaly-detection-business-metrics-ua.html" class="lang-btn" title="Українська">UA</a>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <div class="article-hero-placeholder"><i class="bi bi-bell"></i></div>
+</div>
+
+<main class="article-wrapper">
+
+  <div class="article-meta">
+    <span class="tag">Anomaly Detection</span>
+    <span class="tag tag-secondary">Monitoring</span>
+    <span class="tag tag-secondary">Python</span>
+    <span class="meta-date"><i class="bi bi-calendar3"></i> <time datetime="2026-12-19">2026-12-19</time></span>
+    <span class="meta-read"><i class="bi bi-clock"></i> 10 min</span>
+  </div>
+
+  <h1 class="article-title">Anomaly Detection for Business Metrics 2026: From Z-Score to Alerts People Actually Trust</h1>
+  <p class="article-subtitle">Monitoring is only useful if people believe the alerts. A detector that cries wolf every Saturday trains the team to ignore it; one that stays silent during a checkout bug is worse. This guide compares three simple methods on simulated daily orders with known incidents — a classic z-score, a rolling z-score and a robust weekday-baseline method — and shows the alert rules that keep a monitor trustworthy.</p>
+
+  <div class="author-block">
+    <div class="author-avatar"><img src="../assets/img/profile-img.webp" alt="Isachenko Andrii"></div>
+    <div class="author-info">
+      <div class="author-name">Isachenko Andrii</div>
+      <div class="author-role">Data Analyst · Open to work</div>
+    </div>
+    <div class="author-links">
+      <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>
+      <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener"><i class="bi bi-github"></i></a>
+      <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a>
+    </div>
+  </div>
+
+  <div class="tip-box takeaways"><strong>Key takeaways</strong><ul><li>Most false alarms come from <strong>seasonality</strong>: compare each day with the <strong>same weekday</strong> in recent weeks, not with the overall average.</li><li>Use <strong>robust statistics</strong> (median and MAD) so past incidents don't inflate the “normal” range, and require a <strong>minimum effect size</strong> so statistically odd but business-irrelevant wiggles stay silent.</li><li>In 20 simulated two-year series with 11 incidents each, the robust weekday method caught <strong>74%</strong> of incidents with <strong>0.9</strong> false-alert days per run, versus 45% and 5.1 for a z-score on all history, and 62% and 2.1 for a 28-day rolling z-score.</li><li>Keep <strong>known events</strong> (campaigns, holidays) out of both the baseline and the alerts, or they poison both.</li><li>Before calling a drop a business problem, rule out a <strong>data problem</strong>: a broken pipeline looks exactly like lost sales.</li></ul></div>
+
+  <div class="toc">
+    <h4>📋 Table of Contents</h4>
+    <ol>
+      <li><a href="#why">Why Alerts Fail</a></li>
+      <li><a href="#setup">The Test: Simulated Orders With Known Incidents</a></li>
+      <li><a href="#methods">Three Methods</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#rules">From Detection to Alerts People Trust</a></li>
+      <li><a href="#limits">Limits, and Where AI and Forecasting Fit</a></li>
+      <li><a href="#faq">Frequently asked questions</a></li>
+      <li><a href="#related">Related reading</a></li>
+    </ol>
+  </div>
+
+  <article class="article-content">
+
+
+  <h2 id="why">Why Alerts Fail</h2>
+  <p><strong>Anomaly detection</strong> for business metrics means automatically flagging values that differ from what is normal for that metric — a sudden drop in orders, a spike in refunds, a conversion rate that falls off a cliff. In practice monitors fail in two ways: they raise <strong>false alarms</strong> (so people mute them), or they <strong>miss</strong> real incidents because the “normal” range was inflated by earlier incidents or stretched by weekly patterns. The cause is usually the same: the method does not know what normal looks like on a Tuesday.</p>
+
+  <h2 id="setup">The Test: Simulated Orders With Known Incidents</h2>
+  <p>Real data rarely tells you which days were truly abnormal, so we simulate. Each series covers two years of daily orders with a weekly pattern, slow growth, random noise, 14 known campaign days (orders ×1.6) and 11 real incidents: one three-day outage (−30%) and ten one-day incidents, mostly drops of 20–35% and some spikes of 25–40%. We know exactly which days are incidents, so we can measure recall and false alarms.</p>
+  <pre><code>import numpy as np
+import pandas as pd
+
+def make_series(seed, days=730):
+    &quot;&quot;&quot;Daily orders: weekly pattern + slow growth + noise + known promo days + real incidents.&quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range(&quot;2025-01-01&quot;, periods=days, freq=&quot;D&quot;)
+    weekday = np.array([1.00, 0.98, 0.97, 1.00, 1.05, 1.15, 1.10])[idx.dayofweek]
+    y = 400 * weekday * (1 + 0.0004 * np.arange(days)) * rng.normal(1, 0.06, days)
+
+    promo = np.zeros(days, bool)                                  # campaign days (known in advance)
+    promo[rng.choice(np.arange(60, days - 2), 14, replace=False)] = True
+    y[promo] *= 1.6
+
+    truth = np.zeros(days, bool)                                  # real incidents we want to catch
+    events, taken = [], promo.copy()
+    for d in rng.permutation(np.arange(70, days - 4)):
+        if len(events) == 11: break
+        if not taken[max(0, d - 5): d + 6].any():
+            span = 3 if len(events) == 0 else 1                   # one 3-day outage, ten 1-day incidents
+            y[d: d + span] *= 0.7 if span == 3 else (rng.uniform(0.65, 0.8) if rng.random() &lt; 0.6 else rng.uniform(1.25, 1.4))
+            truth[d: d + span] = True; taken[max(0, d - 5): d + span + 6] = True; events.append((d, d + span - 1))
+    return pd.Series(y, index=idx), promo, truth, events</code></pre>
+
+  <h2 id="methods">Three Methods</h2>
+  <ol>
+    <li><strong>Z-score on all history.</strong> Flag a day if it is more than three standard deviations from the mean of everything seen so far.</li>
+    <li><strong>Rolling z-score.</strong> The same, but using only the last 28 days, so it adapts to growth.</li>
+    <li><strong>Robust weekday baseline.</strong> Compare each day with the <em>median of the same weekday over the last 8 weeks</em>, measure the deviation in percent, then score it against recent deviations with the median/MAD “modified z-score”. An alert needs both a robust score above 3.5 and an actual deviation of at least 15%.</li>
+  </ol>
+  <p>All three ignore campaign days, because those are known in advance. The difference is how they define “normal”:</p>
+  <pre><code>def detect_zscore(y, promo, window=None, k=3.0):
+    &quot;&quot;&quot;Classic z-score against the mean/std of earlier non-promo days (expanding or rolling).&quot;&quot;&quot;
+    clean = y.where(~promo)
+    roll = clean.expanding(min_periods=56) if window is None else clean.rolling(window, min_periods=20)
+    z = (y - roll.mean().shift(1)) / roll.std().shift(1)
+    return ((z.abs() &gt; k) &amp; ~promo).to_numpy()
+
+def detect_robust(y, promo, weeks=8, k=3.5, min_effect=0.15):
+    &quot;&quot;&quot;Compare each day with the median of the same weekday over the last 8 weeks, score the deviation with a robust (median/MAD) z-score and require a minimum effect size.&quot;&quot;&quot;
+    v = y.to_numpy(float).copy()
+    v[promo] = np.nan                                              # campaign days must not shape the baseline
+    base = np.full(len(v), np.nan)
+    for t in range(7 * weeks, len(v)):
+        base[t] = np.nanmedian(v[t - 7 * weeks: t: 7])             # same weekday, previous 8 weeks
+    e = pd.Series(y.to_numpy() / base - 1, index=y.index)          # deviation from the weekday baseline
+    hist = e.where(~promo)
+    med = hist.rolling(56, min_periods=28).median().shift(1)
+    mad = (hist - hist.rolling(56, min_periods=28).median()).abs().rolling(56, min_periods=28).median().shift(1)
+    rz = 0.6745 * (e - med) / mad.clip(lower=1e-3)                 # robust z-score of today&#x27;s deviation
+    return ((rz.abs() &gt; k) &amp; (e.abs() &gt;= min_effect) &amp; ~promo).to_numpy()</code></pre>
+  <p>The weekday baseline removes the weekly pattern before judging anything. The median and MAD barely move when a few earlier days were incidents, whereas a mean and standard deviation are pulled by them. The minimum-effect rule is a business filter: a 4% deviation can be statistically unusual in a very stable series, but nobody should be paged for it.</p>
+
+  <h2 id="results">Results</h2>
+  <p>The evaluation counts an incident as caught if any alert falls inside it, and counts every alert outside incidents and campaign days as a false-alert day:</p>
+  <pre><code>def score(alerts, events, truth, promo, start=70):
+    caught = sum(alerts[a:b + 1].any() for a, b in events)          # an incident counts as caught if any alert falls inside it
+    false_days = int((alerts &amp; ~truth &amp; ~promo)[start:].sum())       # alerts outside incidents and promo days
+    return caught, len(events), false_days
+
+methods = {
+    &quot;z-score, all history&quot;: lambda y, p: detect_zscore(y, p, None),
+    &quot;z-score, rolling 28 days&quot;: lambda y, p: detect_zscore(y, p, 28),
+    &quot;robust weekday baseline&quot;: lambda y, p: detect_robust(y, p),
+}
+for name, detect in methods.items():
+    caught = total = false_days = 0
+    for seed in range(1, 21):                                        # 20 independent simulations
+        y, promo, truth, events = make_series(seed)
+        c, n, f = score(detect(y, promo), events, truth, promo)
+        caught, total, false_days = caught + c, total + n, false_days + f
+    print(f&quot;{name:26s} recall {caught / total:5.1%} | false-alert days per run: {false_days / 20:.1f}&quot;)</code></pre>
+  <p>Across the 20 simulated series (11 incidents and 660 scored days each):</p>
+  <table>
+    <tr><th>Method</th><th>Incidents caught</th><th>False-alert days per run (mean, range)</th></tr>
+    <tr><td>Z-score, all history</td><td>45.0%</td><td>5.1 (2–10)</td></tr>
+    <tr><td>Z-score, rolling 28 days</td><td>61.8%</td><td>2.1 (0–5)</td></tr>
+    <tr><td>Robust weekday baseline</td><td>74.1%</td><td>0.9 (0–3)</td></tr>
+  </table>
+  <p>The robust method is better on both axes at once — more incidents caught and fewer false alarms — because the weekday baseline and robust scale shrink the “normal” band where it should be narrow. It still misses about one incident in four (57 of 220 across the runs). Misses are more common among mild incidents — 25 of the 57 missed incidents were smaller than ±25%, against only 14 of the 163 caught — but some large ones slip through too, which is a reminder to treat any detector as one layer of monitoring, not the only one. Lowering the threshold would catch more at the price of more false alarms; that trade-off is a decision for the metric's owner, not a statistical constant.</p>
+  <div class="warn-box">⚠️ These are simulations. Real metrics also have holidays, level shifts, tracking changes and product launches. Use the experiment as a pattern for testing your own detector on historical incidents — not as a promise of 74% on your data.</div>
+
+  <h2 id="rules">From Detection to Alerts People Trust</h2>
+  <table>
+    <tr><th>Rule</th><th>Why</th></tr>
+    <tr><td>Exclude known events from baseline and alerts</td><td>Campaigns and holidays are expected; they would otherwise trigger alerts and distort the baseline.</td></tr>
+    <tr><td>Require a minimum business effect</td><td>Statistical oddness is not the same as impact. Tie thresholds to money or customers affected.</td></tr>
+    <tr><td>Use severity levels</td><td>Page someone for a −40% checkout drop; send a quiet message for −15%.</td></tr>
+    <tr><td>Check data health first</td><td>Alert on missing or late data, duplicated loads and sudden volume changes separately; a broken pipeline looks like a business drop.</td></tr>
+    <tr><td>Name an owner and a runbook</td><td>Every alert says who looks at it and the first three things to check.</td></tr>
+    <tr><td>Review the monitor monthly</td><td>Log every alert as real, false or unclear; tune the thresholds from that log.</td></tr>
+  </table>
+  <p>The data-health rule connects directly to the <a href="2026-11-18-sql-data-cleaning-pipeline.html">SQL cleaning pipeline</a> and <a href="2026-09-06-data-governance-ai-era.html">data governance</a>: freshness, volume and null-rate checks should run before business-metric alerts.</p>
+
+  <h2 id="limits">Limits, and Where AI and Forecasting Fit</h2>
+  <ul>
+    <li><strong>Trend breaks and new normals.</strong> After a real level shift, the baseline needs a few weeks to adapt. Annotate such events instead of letting the monitor fire for a month.</li>
+    <li><strong>Many metrics and dimensions.</strong> Hundreds of country × category series are hard to tune by hand; start with the top revenue slices and add more as the process matures.</li>
+    <li><strong>Forecast-based monitors.</strong> A model with price, promotion and holiday features can predict “expected” more precisely; use it only if it beats the weekday baseline in a backtest, as described in the <a href="2026-10-14-demand-forecasting-for-analysts.html">demand forecasting article</a>.</li>
+    <li><strong>AI agents.</strong> An agent can explain an alert by querying breakdowns (by country, device, channel), as discussed in the <a href="2026-08-09-ai-hyperautomation-data-analytics.html">hyperautomation article</a> and the <a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b.html">small agentic models article</a> — but detection thresholds and the decision to page a human should stay deterministic and reviewable.</li>
+  </ul>
+  <div class="highlight-box"><p>A good monitor is a small, boring system: a baseline that respects the weekly rhythm, a threshold the business agrees with, and a log that shows whether alerts were right. Add machine learning only when that simple system has been measured and found wanting.</p></div>
+
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <h3>What is anomaly detection in business metrics?</h3>
+  <p>It is the automatic flagging of values that deviate from what is normal for a metric — for example a sudden drop in daily orders — so that people can investigate incidents quickly instead of discovering them in a weekly report.</p>
+  <h3>Why is a plain z-score a poor choice for daily business data?</h3>
+  <p>Business metrics usually have weekly seasonality and trend, and past incidents inflate the standard deviation. A plain z-score compares every day with one overall average, so it raises alarms on normal weekends and can miss moderate incidents.</p>
+  <h3>What is a robust z-score?</h3>
+  <p>A robust (modified) z-score replaces the mean and standard deviation with the median and the median absolute deviation (MAD), so a handful of extreme past values barely change the scale of normal variation.</p>
+  <h3>How do I avoid alert fatigue?</h3>
+  <p>Exclude known events, require a minimum business effect, use severity levels, name an owner and a runbook for each alert, check data health separately and review every alert monthly as real, false or unclear.</p>
+
+  <h2 id="related">Related reading</h2>
+  <ul class="related"><li><a href="2026-08-09-ai-hyperautomation-data-analytics.html">AI Hyperautomation in Data Analytics 2026: From Dashboards to Autonomous Insights</a></li><li><a href="2026-10-14-demand-forecasting-for-analysts.html">Demand Forecasting for Data Analysts 2026: Baselines, WAPE and When AI Models Actually Help</a></li><li><a href="2026-11-18-sql-data-cleaning-pipeline.html">SQL Data Cleaning in 2026: A Repeatable Pipeline From Raw CSV to a Clean Dataset and an Anomaly Report</a></li></ul>
+
+  </article>
+
+  <div class="article-tags">
+    <span>Tags:</span>
+    <a href="index.html">Anomaly Detection</a>
+    <a href="index.html">KPI Monitoring</a>
+    <a href="index.html">Robust Statistics</a>
+    <a href="index.html">Alerting</a>
+    <a href="index.html">Python</a>
+  </div>
+
+  <nav class="article-nav">
+    <a href="index.html" class="prev">
+      <span class="nav-label"><i class="bi bi-arrow-left"></i> All Articles</span>
+      <span class="nav-title">Back to articles</span>
+    </a>
+    <a href="2026-12-07-rfm-segmentation-clv-ecommerce.html" class="next">
+      <span class="nav-label">Previous <i class="bi bi-arrow-right"></i></span>
+      <span class="nav-title">RFM Segmentation and Customer Lifetime Value</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="article-footer">
+  <div class="footer-social">
+    <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+    <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+    <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+    <a href="mailto:andrii.isachenko@gmail.com" target="_blank"><i class="bi bi-envelope"></i></a>
+  </div>
+  <div class="footer-copy">
+    <span>Copyright <a href="https://isachenko-andrii.github.io/index.html">Isachenko Andrii</a> All Rights Reserved</span><br>
+    <span>Designed by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span>
+  </div>
+  <div class="back-to-main">
+    <a href="../index.html"><i class="bi bi-house"></i> Back to home page</a>
+  </div>
+</footer>
+
+<a href="#" id="scrollTopBtn" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+<script>
+(function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(!b)return;
+  window.addEventListener('scroll',function(){b.classList.toggle('visible',window.pageYOffset>320);},{passive:true});
+  b.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>

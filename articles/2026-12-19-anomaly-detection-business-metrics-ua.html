@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Виявлення аномалій у бізнес-метриках 2026: від z-score до алертів, яким довіряють | Ісаченко Андрій</title>
+  <meta name="description" content="Виявляйте інциденти в щоденних метриках: чому z-score підводить, робастна база за днем тижня (20 симуляцій) і правила проти втоми від алертів.">
+  <meta name="keywords" content="виявлення аномалій, моніторинг бізнес-метрик, робастний z-score, MAD, сезонність за днем тижня, втома від алертів, моніторинг KPI, аномалії часових рядів, аналітик даних, Python">
+  <meta name="author" content="Isachenko Andrii">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html">
+  <link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html">
+  <link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html">
+  <link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html">
+
+  <meta property="og:type"                content="article">
+  <meta property="og:url"                 content="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html">
+  <meta property="og:title"               content="Виявлення аномалій у бізнес-метриках 2026">
+  <meta property="og:description"         content="Чому z-score дає хибні тривоги, як робастна база за днем тижня ловить 74% змодельованих інцидентів із меншою кількістю алертів і як уникнути втоми від алертів.">
+  <meta property="og:image"               content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta property="og:image:alt"           content="Андрій Ісаченко, аналітик даних — портретне фото">
+  <meta property="og:image:width"         content="1200">
+  <meta property="og:image:height"        content="630">
+  <meta property="og:locale"              content="uk_UA">
+  <meta property="article:published_time" content="2026-12-19T00:00:00Z">
+  <meta property="article:modified_time"  content="2026-12-19T00:00:00Z">
+  <meta property="article:author"         content="Ісаченко Андрій">
+  <meta property="article:section"        content="Моніторинг">
+  <meta property="article:tag" content="Виявлення аномалій">
+  <meta property="article:tag" content="Моніторинг KPI">
+  <meta property="article:tag" content="Робастна статистика">
+  <meta property="article:tag" content="Алерти">
+  <meta property="article:tag" content="Python">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="Виявлення аномалій у бізнес-метриках 2026">
+  <meta name="twitter:description" content="Чому z-score дає хибні тривоги, як робастна база за днем тижня ловить 74% змодельованих інцидентів із меншою кількістю алертів і як уникнути втоми від алертів.">
+  <meta name="twitter:image"       content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta name="twitter:image:alt"   content="Андрій Ісаченко, аналітик даних — портретне фото">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html"
+      },
+      "headline": "Виявлення аномалій у бізнес-метриках 2026: від z-score до алертів, яким довіряють",
+      "description": "Виявляйте інциденти в щоденних метриках: чому z-score підводить, робастна база за днем тижня (20 симуляцій) і правила проти втоми від алертів.",
+      "inLanguage": "uk",
+      "datePublished": "2026-12-19T00:00:00Z",
+      "dateModified": "2026-12-19T00:00:00Z",
+      "author": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "keywords": "виявлення аномалій, моніторинг бізнес-метрик, робастний z-score, MAD, сезонність за днем тижня, втома від алертів, моніторинг KPI, аномалії часових рядів, аналітик даних, Python",
+      "articleSection": "Моніторинг",
+      "wordCount": 1589,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Виявлення аномалій"
+        },
+        {
+          "@type": "Thing",
+          "name": "Моніторинг KPI"
+        },
+        {
+          "@type": "Thing",
+          "name": "Робастна статистика"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://isachenko-andrii.github.io/articles/index-ua.html",
+        "name": "Isachenko Andrii — Статті"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".article-title",
+          ".takeaways"
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://isachenko-andrii.github.io/#person",
+      "name": "Andrii Isachenko",
+      "alternateName": [
+        "Ісаченко Андрій",
+        "Isachenko Andrii"
+      ],
+      "url": "https://isachenko-andrii.github.io",
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "jobTitle": "Data Analyst",
+      "nationality": {
+        "@type": "Country",
+        "name": "Ukraine"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/isachenko-andrii/",
+        "https://github.com/isachenko-andrii",
+        "https://t.me/isachenko_andrii"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Блог",
+          "item": "https://isachenko-andrii.github.io/index-ua.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Статті",
+          "item": "https://isachenko-andrii.github.io/articles/index-ua.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Виявлення аномалій 2026",
+          "item": "https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Що таке виявлення аномалій у бізнес-метриках?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Це автоматичне позначення значень, що відхиляються від норми для метрики — наприклад, раптове падіння щоденних замовлень, — щоб люди могли швидко розслідувати інциденти, а не відкривати їх у тижневому звіті."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Чому звичайний z-score погано підходить для щоденних бізнес-даних?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Бізнес-метрики зазвичай мають тижневу сезонність і тренд, а минулі інциденти роздувають стандартне відхилення. Звичайний z-score порівнює кожен день з одним загальним середнім, тому дає тривогу на нормальні вихідні й може пропускати помірні інциденти."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Що таке робастний z-score?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Робастний (модифікований) z-score замінює середнє й стандартне відхилення на медіану та медіанне абсолютне відхилення (MAD), тож жменька екстремальних минулих значень майже не змінює масштаб нормальної варіації."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Як уникнути втоми від алертів?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Виключайте відомі події, вимагайте мінімальний бізнес-ефект, користуйтесь рівнями серйозності, призначайте власника й ранбук для кожного алерта, окремо перевіряйте здоров'я даних і щомісяця переглядайте кожен алерт як справжній, хибний чи неясний."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#0563bb; --primary-dark:#0352a0; --text:#2c3e50; --text-light:#666; --border:#e8ecf0; --bg-light:#f8fafc; --tag-bg:#e8f0fb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins',sans-serif; color:var(--text); background:#fff; line-height:1.7; overflow-x:hidden; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-left { display:flex; align-items:center; gap:16px; }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:14px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid var(--primary); transition:all 0.2s; white-space:nowrap; }
+    .back-btn:hover { background:var(--primary); color:#fff; }
+    .breadcrumbs { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-light); }
+    .breadcrumbs a { color:var(--primary); text-decoration:none; }
+    .breadcrumbs a:hover { text-decoration:underline; }
+    .breadcrumbs .sep { color:#ccc; }
+    .breadcrumbs .current { color:var(--text-light); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .top-bar-right { display:flex; align-items:center; gap:4px; }
+    .lang-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 10px; border-radius:14px; border:1.5px solid #0563bb; font-size:12px; font-weight:700; letter-spacing:0.4px; text-decoration:none; transition:all 0.2s; color:#0563bb; background:transparent; }
+    .lang-btn:hover { background:#e8f0fb; }
+    .lang-btn.active { background:#0563bb; color:#fff; cursor:default; pointer-events:none; }
+    .article-hero { width:100%; max-height:480px; overflow:hidden; background:linear-gradient(135deg,#e8f0fb 0%,#cfe0f7 100%); }
+    .article-hero-placeholder { height:320px; display:flex; align-items:center; justify-content:center; }
+    .article-hero-placeholder i { font-size:90px; color:var(--primary); opacity:0.2; }
+    .article-wrapper { max-width:760px; margin:0 auto; padding:48px 24px 80px; overflow-x:hidden; }
+    .article-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .tag { background:var(--primary); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-secondary { background:var(--tag-bg); color:var(--primary); }
+    .meta-date,.meta-read { font-size:13px; color:var(--text-light); display:flex; align-items:center; gap:5px; }
+    .meta-read { margin-left:auto; }
+    .meta-date i,.meta-read i { color:var(--primary); }
+    .article-title { font-family:'Raleway',sans-serif; font-size:clamp(24px,4vw,38px); font-weight:700; line-height:1.25; color:var(--text); margin-bottom:16px; }
+    .article-subtitle { font-size:17px; color:var(--text-light); font-weight:400; line-height:1.6; margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .author-block { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:var(--bg-light); border-radius:10px; border-left:3px solid var(--primary); }
+    .author-avatar { width:48px; height:48px; border-radius:50%; flex-shrink:0; background:var(--tag-bg); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--primary); overflow:hidden; }
+    .author-avatar img { width:100%; height:100%; object-fit:cover; }
+    .author-info { flex:1; }
+    .author-name { font-weight:600; font-size:15px; }
+    .author-role { font-size:13px; color:var(--text-light); }
+    .author-links { display:flex; gap:10px; }
+    .author-links a { color:var(--text-light); font-size:16px; transition:color 0.2s; }
+    .author-links a:hover { color:var(--primary); }
+    .toc { background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:0 0 40px; }
+    .toc h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    .toc ol { margin:0 0 0 16px; }
+    .toc li { font-size:14px; margin-bottom:6px; }
+    .toc a { color:var(--primary); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .article-content h2 { font-family:'Raleway',sans-serif; font-size:24px; font-weight:700; color:var(--text); margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--tag-bg); }
+    .article-content h3 { font-size:19px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+    .article-content p { font-size:16px; color:#444; line-height:1.8; margin-bottom:18px; }
+    .article-content ul,.article-content ol { margin:0 0 18px 20px; }
+    .article-content li { font-size:16px; color:#444; line-height:1.8; margin-bottom:6px; }
+    .article-content strong { color:var(--text); }
+    .highlight-box { background:var(--bg-light); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; }
+    .highlight-box p { margin:0; color:var(--text); font-style:italic; }
+    .tip-box { background:#f0fdf4; border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#166534; }
+    .warn-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#92400e; }
+    .article-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; overflow-x:auto; display:block; }
+    .article-content th { background:var(--primary); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .article-content td { padding:9px 14px; border-bottom:1px solid var(--border); color:#444; }
+    .article-content tr:nth-child(even) td { background:var(--bg-light); }
+    .article-content code { background:#f0f4f8; color:var(--primary-dark); padding:2px 7px; border-radius:4px; font-size:14px; font-family:'Courier New',monospace; }
+    .article-tags { display:flex; flex-wrap:wrap; gap:8px; margin:40px 0 32px; padding-top:32px; border-top:1px solid var(--border); }
+    .article-tags span { font-size:12px; color:var(--text-light); align-self:center; font-weight:500; }
+    .article-tags a { background:var(--tag-bg); color:var(--primary); font-size:13px; font-weight:500; padding:4px 12px; border-radius:20px; text-decoration:none; transition:all 0.2s; }
+    .article-tags a:hover { background:var(--primary); color:#fff; }
+    .article-nav { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px; }
+    .article-nav a { display:flex; flex-direction:column; gap:4px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:all 0.2s; }
+    .article-nav a:hover { border-color:var(--primary); background:var(--bg-light); }
+    .article-nav a.next { text-align:right; }
+    .article-nav .nav-label { font-size:11px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; display:flex; align-items:center; gap:5px; }
+    .article-nav a.next .nav-label { justify-content:flex-end; }
+    .article-nav .nav-title { font-size:14px; font-weight:600; color:var(--primary); line-height:1.4; }
+    .article-footer { background:#f8fafc; border-top:1px solid #e8ecf0; padding:40px 24px 32px; text-align:center; }
+    .footer-social { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
+    .footer-social a { width:42px; height:42px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; text-decoration:none; transition:all 0.25s; }
+    .footer-social a:hover { background:#0352a0; transform:translateY(-3px); }
+    .footer-copy { font-size:13px; color:#666; line-height:2; }
+    .footer-copy a { color:#0563bb; text-decoration:none; }
+    .back-to-main { margin-top:22px; }
+    .back-to-main a { display:inline-flex; align-items:center; gap:8px; color:#0563bb; text-decoration:none; font-weight:500; font-size:15px; border:1px solid #e8ecf0; padding:10px 24px; border-radius:25px; transition:all 0.2s; background:#fff; }
+    .back-to-main a:hover { background:#0563bb; color:#fff; border-color:#0563bb; }
+    #scrollTopBtn { position:fixed; bottom:28px; right:24px; z-index:999; width:44px; height:44px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; box-shadow:0 4px 16px rgba(5,99,187,0.4); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; }
+    #scrollTopBtn.visible { opacity:1; pointer-events:auto; }
+    #scrollTopBtn:hover { background:#0352a0; transform:translateY(-3px); }
+    table { overflow-x:auto; display:block; max-width:100%; }
+    @media (max-width:600px) {
+      .top-bar { padding:0 16px; }
+      .breadcrumbs { display:none; }
+      .article-wrapper { padding:32px 16px 60px; }
+      .article-nav { grid-template-columns:1fr; }
+      .article-nav a.next { text-align:left; }
+      .article-nav a.next .nav-label { justify-content:flex-start; }
+      .author-links { display:none; }
+      #scrollTopBtn { bottom:18px; right:14px; width:40px; height:40px; font-size:20px; }
+    }
+  
+    pre { background:#1e2a3a; color:#e2e8f0; border-radius:10px; padding:20px 22px; margin:24px 0; overflow-x:auto; font-size:13px; font-family:'Courier New',monospace; line-height:1.7; white-space:pre; -webkit-overflow-scrolling:touch; }
+    .article-content pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+    .article-content ul.related { list-style:none; margin-left:0; }
+    .article-content ul.related li { margin-bottom:10px; }
+    .article-content ul.related a { color:var(--primary); text-decoration:none; font-weight:500; }
+    .article-content ul.related a:hover { text-decoration:underline; }
+    .tip-box.takeaways ul { margin:8px 0 0 18px; }
+    .tip-box.takeaways li { font-size:15px; color:#166534; margin-bottom:4px; }
+    .tip-box.takeaways strong { color:#14532d; }
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E01F5VDKVM"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-E01F5VDKVM');</script>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-bar-left">
+    <a href="index-ua.html" class="back-btn"><i class="bi bi-arrow-left"></i> Назад</a>
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="index-ua.html">Блог</a><span class="sep">›</span>
+      <a href="index-ua.html">Статті</a><span class="sep">›</span>
+      <span class="current">Виявлення аномалій 2026</span>
+    </nav>
+  </div>
+  <div class="top-bar-right">
+    <a href="2026-12-19-anomaly-detection-business-metrics.html" class="lang-btn" title="English">EN</a>
+    <a href="2026-12-19-anomaly-detection-business-metrics-ua.html" class="lang-btn active" aria-current="page" title="Українська">UA</a>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <div class="article-hero-placeholder"><i class="bi bi-bell"></i></div>
+</div>
+
+<main class="article-wrapper">
+
+  <div class="article-meta">
+    <span class="tag">Виявлення аномалій</span>
+    <span class="tag tag-secondary">Моніторинг</span>
+    <span class="tag tag-secondary">Python</span>
+    <span class="meta-date"><i class="bi bi-calendar3"></i> <time datetime="2026-12-19">2026-12-19</time></span>
+    <span class="meta-read"><i class="bi bi-clock"></i> 10 хв</span>
+  </div>
+
+  <h1 class="article-title">Виявлення аномалій у бізнес-метриках 2026: від z-score до алертів, яким довіряють</h1>
+  <p class="article-subtitle">Моніторинг корисний, лише якщо людям можна вірити алертам. Детектор, що кожної суботи «кричить вовк», привчає команду його ігнорувати; той, що мовчить під час помилки оформлення замовлення, ще гірший. Цей гід порівнює три прості методи на змодельованих щоденних замовленнях з відомими інцидентами — класичний z-score, ковзний z-score і робастний метод із базовою лінією за днем тижня — і показує правила алертів, що роблять монітор надійним.</p>
+
+  <div class="author-block">
+    <div class="author-avatar"><img src="../assets/img/profile-img.webp" alt="Ісаченко Андрій"></div>
+    <div class="author-info">
+      <div class="author-name">Ісаченко Андрій</div>
+      <div class="author-role">Аналітик даних · Відкритий до роботи</div>
+    </div>
+    <div class="author-links">
+      <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>
+      <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener"><i class="bi bi-github"></i></a>
+      <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a>
+    </div>
+  </div>
+
+  <div class="tip-box takeaways"><strong>Головне коротко</strong><ul><li>Більшість хибних тривог походить від <strong>сезонності</strong>: порівнюйте кожен день із <strong>тим самим днем тижня</strong> в останні тижні, а не із загальним середнім.</li><li>Використовуйте <strong>робастну статистику</strong> (медіана й MAD), щоб минулі інциденти не роздували «нормальний» діапазон, і вимагайте <strong>мінімальний розмір ефекту</strong>, щоб статистично дивні, але бізнесово неважливі коливання мовчали.</li><li>У 20 змодельованих дворічних рядах з 11 інцидентами в кожному робастний метод за днем тижня виявив <strong>74%</strong> інцидентів при <strong>0,9</strong> днів хибних алертів на запуск, проти 45% і 5,1 для z-score за всю історію та 62% і 2,1 для 28-денного ковзного z-score.</li><li>Тримайте <strong>відомі події</strong> (кампанії, свята) поза базовою лінією та алертами, інакше вони отруюють обидва.</li><li>Перш ніж назвати падіння бізнес-проблемою, виключіть <strong>проблему з даними</strong>: зламаний конвеєр виглядає точнісінько як втрачені продажі.</li></ul></div>
+
+  <div class="toc">
+    <h4>📋 Зміст</h4>
+    <ol>
+      <li><a href="#why">Чому алерти не працюють</a></li>
+      <li><a href="#setup">Тест: змодельовані замовлення з відомими інцидентами</a></li>
+      <li><a href="#methods">Три методи</a></li>
+      <li><a href="#results">Результати</a></li>
+      <li><a href="#rules">Від виявлення до алертів, яким довіряють</a></li>
+      <li><a href="#limits">Обмеження та місце AI і прогнозування</a></li>
+      <li><a href="#faq">Поширені запитання</a></li>
+      <li><a href="#related">Читайте також</a></li>
+    </ol>
+  </div>
+
+  <article class="article-content">
+
+
+  <h2 id="why">Чому алерти не працюють</h2>
+  <p><strong>Виявлення аномалій</strong> у бізнес-метриках — це автоматичне позначення значень, що відрізняються від нормальних для цієї метрики: раптове падіння замовлень, сплеск повернень, конверсія, що провалилась. На практиці монітори підводять двома способами: дають <strong>хибні тривоги</strong> (і їх вимикають) або <strong>пропускають</strong> реальні інциденти, бо «нормальний» діапазон роздули попередні інциденти чи розтягнули тижневі патерни. Причина зазвичай одна: метод не знає, як виглядає норма у вівторок.</p>
+
+  <h2 id="setup">Тест: змодельовані замовлення з відомими інцидентами</h2>
+  <p>Реальні дані рідко кажуть, які дні були справді аномальними, тому ми моделюємо. Кожен ряд охоплює два роки щоденних замовлень з тижневим патерном, повільним зростанням, випадковим шумом, 14 відомими днями кампаній (замовлення ×1,6) та 11 реальними інцидентами: одним триденним збоєм (−30%) і десятьма одноденними інцидентами, переважно падіннями на 20–35% і кількома сплесками на 25–40%. Ми точно знаємо, які дні є інцидентами, тож можемо виміряти повноту виявлення й хибні тривоги.</p>
+  <pre><code>import numpy as np
+import pandas as pd
+
+def make_series(seed, days=730):
+    &quot;&quot;&quot;Щоденні замовлення: тижневий патерн + повільне зростання + шум + відомі акційні дні + реальні інциденти.&quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range(&quot;2025-01-01&quot;, periods=days, freq=&quot;D&quot;)
+    weekday = np.array([1.00, 0.98, 0.97, 1.00, 1.05, 1.15, 1.10])[idx.dayofweek]
+    y = 400 * weekday * (1 + 0.0004 * np.arange(days)) * rng.normal(1, 0.06, days)
+
+    promo = np.zeros(days, bool)                                  # дні кампаній (відомі заздалегідь)
+    promo[rng.choice(np.arange(60, days - 2), 14, replace=False)] = True
+    y[promo] *= 1.6
+
+    truth = np.zeros(days, bool)                                  # реальні інциденти, які ми хочемо ловити
+    events, taken = [], promo.copy()
+    for d in rng.permutation(np.arange(70, days - 4)):
+        if len(events) == 11: break
+        if not taken[max(0, d - 5): d + 6].any():
+            span = 3 if len(events) == 0 else 1                   # один 3-денний збій, десять 1-денних інцидентів
+            y[d: d + span] *= 0.7 if span == 3 else (rng.uniform(0.65, 0.8) if rng.random() &lt; 0.6 else rng.uniform(1.25, 1.4))
+            truth[d: d + span] = True; taken[max(0, d - 5): d + span + 6] = True; events.append((d, d + span - 1))
+    return pd.Series(y, index=idx), promo, truth, events</code></pre>
+
+  <h2 id="methods">Три методи</h2>
+  <ol>
+    <li><strong>Z-score за всю історію.</strong> Позначаємо день, якщо він відхиляється більш ніж на три стандартні відхилення від середнього за все побачене.</li>
+    <li><strong>Ковзний z-score.</strong> Те саме, але лише за останні 28 днів, тож він адаптується до зростання.</li>
+    <li><strong>Робастна база за днем тижня.</strong> Порівнюємо кожен день із <em>медіаною того самого дня тижня за останні 8 тижнів</em>, вимірюємо відхилення у відсотках і оцінюємо його проти нещодавніх відхилень через «модифікований z-score» на медіані/MAD. Для алерта потрібні і робастна оцінка понад 3,5, і фактичне відхилення щонайменше 15%.</li>
+  </ol>
+  <p>Усі три ігнорують дні кампаній, бо вони відомі заздалегідь. Різниця — у тому, як вони визначають «норму»:</p>
+  <pre><code>def detect_zscore(y, promo, window=None, k=3.0):
+    &quot;&quot;&quot;Класичний z-score відносно середнього/стандартного відхилення попередніх днів без акцій (наростальний або ковзний).&quot;&quot;&quot;
+    clean = y.where(~promo)
+    roll = clean.expanding(min_periods=56) if window is None else clean.rolling(window, min_periods=20)
+    z = (y - roll.mean().shift(1)) / roll.std().shift(1)
+    return ((z.abs() &gt; k) &amp; ~promo).to_numpy()
+
+def detect_robust(y, promo, weeks=8, k=3.5, min_effect=0.15):
+    &quot;&quot;&quot;Порівнюємо кожен день з медіаною того самого дня тижня за останні 8 тижнів, оцінюємо відхилення робастним (медіана/MAD) z-score і вимагаємо мінімальний розмір ефекту.&quot;&quot;&quot;
+    v = y.to_numpy(float).copy()
+    v[promo] = np.nan                                              # дні кампаній не повинні формувати базову лінію
+    base = np.full(len(v), np.nan)
+    for t in range(7 * weeks, len(v)):
+        base[t] = np.nanmedian(v[t - 7 * weeks: t: 7])             # той самий день тижня, попередні 8 тижнів
+    e = pd.Series(y.to_numpy() / base - 1, index=y.index)          # відхилення від базової лінії дня тижня
+    hist = e.where(~promo)
+    med = hist.rolling(56, min_periods=28).median().shift(1)
+    mad = (hist - hist.rolling(56, min_periods=28).median()).abs().rolling(56, min_periods=28).median().shift(1)
+    rz = 0.6745 * (e - med) / mad.clip(lower=1e-3)                 # робастний z-score сьогоднішнього відхилення
+    return ((rz.abs() &gt; k) &amp; (e.abs() &gt;= min_effect) &amp; ~promo).to_numpy()</code></pre>
+  <p>База за днем тижня прибирає тижневий патерн, перш ніж щось оцінювати. Медіана й MAD майже не зсуваються, якщо кілька попередніх днів були інцидентами, тоді як середнє та стандартне відхилення ними «тягнуться». Правило мінімального ефекту — бізнес-фільтр: відхилення на 4% може бути статистично незвичним у дуже стабільному ряді, але ніхто не повинен отримувати за нього сповіщення.</p>
+
+  <h2 id="results">Результати</h2>
+  <p>Оцінювання вважає інцидент виявленим, якщо будь-який алерт потрапив у нього, а кожен алерт поза інцидентами й днями кампаній — днем хибного алерта:</p>
+  <pre><code>def score(alerts, events, truth, promo, start=70):
+    caught = sum(alerts[a:b + 1].any() for a, b in events)          # інцидент вважається виявленим, якщо будь-який алерт потрапив у нього
+    false_days = int((alerts &amp; ~truth &amp; ~promo)[start:].sum())       # алерти поза інцидентами й акційними днями
+    return caught, len(events), false_days
+
+methods = {
+    &quot;z-score, all history&quot;: lambda y, p: detect_zscore(y, p, None),
+    &quot;z-score, rolling 28 days&quot;: lambda y, p: detect_zscore(y, p, 28),
+    &quot;robust weekday baseline&quot;: lambda y, p: detect_robust(y, p),
+}
+for name, detect in methods.items():
+    caught = total = false_days = 0
+    for seed in range(1, 21):                                        # 20 незалежних симуляцій
+        y, promo, truth, events = make_series(seed)
+        c, n, f = score(detect(y, promo), events, truth, promo)
+        caught, total, false_days = caught + c, total + n, false_days + f
+    print(f&quot;{name:26s} recall {caught / total:5.1%} | false-alert days per run: {false_days / 20:.1f}&quot;)</code></pre>
+  <p>По 20 змодельованих рядах (по 11 інцидентів і 660 оцінюваних днів у кожному):</p>
+  <table>
+    <tr><th>Метод</th><th>Виявлено інцидентів</th><th>Днів хибних алертів на запуск (середнє, діапазон)</th></tr>
+    <tr><td>Z-score за всю історію</td><td>45,0%</td><td>5,1 (2–10)</td></tr>
+    <tr><td>Z-score, ковзний 28 днів</td><td>61,8%</td><td>2,1 (0–5)</td></tr>
+    <tr><td>Робастна база за днем тижня</td><td>74,1%</td><td>0,9 (0–3)</td></tr>
+  </table>
+  <p>Робастний метод кращий одночасно за обома показниками — більше виявлених інцидентів і менше хибних тривог, бо база за днем тижня та робастний масштаб звужують «нормальну» смугу там, де вона має бути вузькою. Він усе одно пропускає приблизно кожен четвертий інцидент (57 із 220 у всіх запусках). Пропуски частіші серед м'яких інцидентів — 25 із 57 пропущених були меншими за ±25%, проти лише 14 зі 163 виявлених, — але частина великих теж прослизає, що нагадує: розглядайте будь-який детектор як один шар моніторингу, а не єдиний. Зниження порога впіймало б більше ціною більшої кількості хибних тривог; цей компроміс — рішення власника метрики, а не статистична константа.</p>
+  <div class="warn-box">⚠️ Це симуляції. Реальні метрики мають ще свята, зсуви рівня, зміни трекінгу та запуски продуктів. Користуйтесь експериментом як шаблоном для перевірки власного детектора на історичних інцидентах, а не як обіцянкою 74% на ваших даних.</div>
+
+  <h2 id="rules">Від виявлення до алертів, яким довіряють</h2>
+  <table>
+    <tr><th>Правило</th><th>Чому</th></tr>
+    <tr><td>Виключати відомі події з бази та алертів</td><td>Кампанії й свята очікувані; інакше вони викликатимуть алерти та спотворюватимуть базу.</td></tr>
+    <tr><td>Вимагати мінімальний бізнес-ефект</td><td>Статистична незвичність — не те саме, що вплив. Привʼяжіть пороги до грошей чи кількості постраждалих клієнтів.</td></tr>
+    <tr><td>Використовувати рівні серйозності</td><td>Будіть людину за падіння оформлення замовлень на −40%; тихе повідомлення — за −15%.</td></tr>
+    <tr><td>Спершу перевіряти здоровʼя даних</td><td>Окремо алертуйте про відсутні чи запізнілі дані, дубльовані завантаження та різкі зміни обсягу; зламаний конвеєр виглядає як бізнес-падіння.</td></tr>
+    <tr><td>Призначати власника і ранбук</td><td>Кожен алерт каже, хто його розглядає, і які три перші речі перевірити.</td></tr>
+    <tr><td>Щомісяця переглядати монітор</td><td>Позначайте кожен алерт як справжній, хибний чи неясний; підлаштовуйте пороги за цим журналом.</td></tr>
+  </table>
+  <p>Правило про здоров'я даних напряму повʼязане з <a href="2026-11-18-sql-data-cleaning-pipeline-ua.html">SQL-конвеєром очищення</a> та <a href="2026-09-06-data-governance-ai-era-ua.html">управлінням даними</a>: перевірки свіжості, обсягу та частки порожніх значень мають виконуватись раніше за алерти бізнес-метрик.</p>
+
+  <h2 id="limits">Обмеження та місце AI і прогнозування</h2>
+  <ul>
+    <li><strong>Злами тренду й нова норма.</strong> Після реального зсуву рівня базі потрібно кілька тижнів, щоб адаптуватись. Анотуйте такі події, замість того щоб дозволяти монітору спрацьовувати місяць.</li>
+    <li><strong>Багато метрик і розрізів.</strong> Сотні рядів «країна × категорія» важко налаштовувати вручну; починайте з найбільших за виручкою зрізів і додавайте решту, коли процес дозріє.</li>
+    <li><strong>Монітори на основі прогнозу.</strong> Модель із ознаками ціни, акцій і свят може точніше передбачати «очікуване»; використовуйте її, лише якщо в бектесті вона перемагає базу за днем тижня, як описано у <a href="2026-10-14-demand-forecasting-for-analysts-ua.html">статті про прогнозування попиту</a>.</li>
+    <li><strong>AI-агенти.</strong> Агент може пояснити алерт, запитуючи розрізи (за країною, пристроєм, каналом), як обговорювалось у <a href="2026-08-09-ai-hyperautomation-data-analytics-ua.html">статті про гіперавтоматизацію</a> та <a href="2026-11-10-small-agentic-llms-weak-pc-fara-7b-ua.html">статті про малі агентні моделі</a> — але пороги виявлення й рішення будити людину мають лишатись детермінованими та придатними до перевірки.</li>
+  </ul>
+  <div class="highlight-box"><p>Хороший монітор — це маленька, нудна система: базова лінія, що поважає тижневий ритм, поріг, з яким згоден бізнес, і журнал, що показує, чи були алерти правильними. Додавайте машинне навчання лише тоді, коли цю просту систему виміряли й виявили недостатньою.</p></div>
+
+
+  <h2 id="faq">Поширені запитання</h2>
+  <h3>Що таке виявлення аномалій у бізнес-метриках?</h3>
+  <p>Це автоматичне позначення значень, що відхиляються від норми для метрики — наприклад, раптове падіння щоденних замовлень, — щоб люди могли швидко розслідувати інциденти, а не відкривати їх у тижневому звіті.</p>
+  <h3>Чому звичайний z-score погано підходить для щоденних бізнес-даних?</h3>
+  <p>Бізнес-метрики зазвичай мають тижневу сезонність і тренд, а минулі інциденти роздувають стандартне відхилення. Звичайний z-score порівнює кожен день з одним загальним середнім, тому дає тривогу на нормальні вихідні й може пропускати помірні інциденти.</p>
+  <h3>Що таке робастний z-score?</h3>
+  <p>Робастний (модифікований) z-score замінює середнє й стандартне відхилення на медіану та медіанне абсолютне відхилення (MAD), тож жменька екстремальних минулих значень майже не змінює масштаб нормальної варіації.</p>
+  <h3>Як уникнути втоми від алертів?</h3>
+  <p>Виключайте відомі події, вимагайте мінімальний бізнес-ефект, користуйтесь рівнями серйозності, призначайте власника й ранбук для кожного алерта, окремо перевіряйте здоров'я даних і щомісяця переглядайте кожен алерт як справжній, хибний чи неясний.</p>
+
+  <h2 id="related">Читайте також</h2>
+  <ul class="related"><li><a href="2026-08-09-ai-hyperautomation-data-analytics-ua.html">Гіперавтоматизація аналітики з AI 2026: від дашбордів до автономних інсайтів</a></li><li><a href="2026-10-14-demand-forecasting-for-analysts-ua.html">Прогнозування попиту для аналітика даних 2026: бейзлайни, WAPE і коли AI-моделі справді допомагають</a></li><li><a href="2026-11-18-sql-data-cleaning-pipeline-ua.html">Очищення даних у SQL 2026: відтворюваний конвеєр від сирого CSV до чистого датасету та звіту про аномалії</a></li></ul>
+
+  </article>
+
+  <div class="article-tags">
+    <span>Теги:</span>
+    <a href="index-ua.html">Виявлення аномалій</a>
+    <a href="index-ua.html">Моніторинг KPI</a>
+    <a href="index-ua.html">Робастна статистика</a>
+    <a href="index-ua.html">Алерти</a>
+    <a href="index-ua.html">Python</a>
+  </div>
+
+  <nav class="article-nav">
+    <a href="index-ua.html" class="prev">
+      <span class="nav-label"><i class="bi bi-arrow-left"></i> Всі статті</span>
+      <span class="nav-title">Повернутись до статей</span>
+    </a>
+    <a href="2026-12-07-rfm-segmentation-clv-ecommerce-ua.html" class="next">
+      <span class="nav-label">Попередня <i class="bi bi-arrow-right"></i></span>
+      <span class="nav-title">RFM-сегментація та пожиттєва цінність клієнта</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="article-footer">
+  <div class="footer-social">
+    <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+    <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+    <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+    <a href="mailto:andrii.isachenko@gmail.com" target="_blank"><i class="bi bi-envelope"></i></a>
+  </div>
+  <div class="footer-copy">
+    <span>Copyright <a href="https://isachenko-andrii.github.io/index-ua.html">Ісаченко Андрій</a> All Rights Reserved</span><br>
+    <span>Designed by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span>
+  </div>
+  <div class="back-to-main">
+    <a href="../index-ua.html"><i class="bi bi-house"></i> На головну сторінку</a>
+  </div>
+</footer>
+
+<a href="#" id="scrollTopBtn" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+<script>
+(function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(!b)return;
+  window.addEventListener('scroll',function(){b.classList.toggle('visible',window.pageYOffset>320);},{passive:true});
+  b.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>

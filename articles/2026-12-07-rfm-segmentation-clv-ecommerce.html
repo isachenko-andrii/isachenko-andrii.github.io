@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>RFM Segmentation and Customer Lifetime Value for E-commerce 2026: SQL Recipes That Show Who to Win Back | Isachenko Andrii</title>
+  <meta name="description" content="Build RFM customer segments in SQL, avoid the NTILE ties trap, estimate customer lifetime value and turn segments into actions. Tested on PostgreSQL.">
+  <meta name="keywords" content="RFM analysis, RFM segmentation SQL, customer lifetime value, CLV, customer segmentation e-commerce, NTILE ties, PostgreSQL, DuckDB, retention, win-back, data analyst">
+  <meta name="author" content="Isachenko Andrii">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html">
+  <link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html">
+  <link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html">
+  <link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html">
+
+  <meta property="og:type"                content="article">
+  <meta property="og:url"                 content="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html">
+  <meta property="og:title"               content="RFM Segmentation and Customer Lifetime Value 2026">
+  <meta property="og:description"         content="RFM in plain SQL: scoring rules, the NTILE ties trap, segment-to-action table and a simple CLV formula — tested on PostgreSQL 16 and DuckDB.">
+  <meta property="og:image"               content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta property="og:image:alt"           content="Andrii Isachenko, data analyst — portrait photo">
+  <meta property="og:image:width"         content="1200">
+  <meta property="og:image:height"        content="630">
+  <meta property="og:locale"              content="en_US">
+  <meta property="article:published_time" content="2026-12-07T00:00:00Z">
+  <meta property="article:modified_time"  content="2026-12-07T00:00:00Z">
+  <meta property="article:author"         content="Isachenko Andrii">
+  <meta property="article:section"        content="Customer Analytics">
+  <meta property="article:tag" content="RFM Analysis">
+  <meta property="article:tag" content="Customer Segmentation">
+  <meta property="article:tag" content="CLV">
+  <meta property="article:tag" content="SQL">
+  <meta property="article:tag" content="E-commerce">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="RFM Segmentation and Customer Lifetime Value 2026">
+  <meta name="twitter:description" content="RFM in plain SQL: scoring rules, the NTILE ties trap, segment-to-action table and a simple CLV formula — tested on PostgreSQL 16 and DuckDB.">
+  <meta name="twitter:image"       content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta name="twitter:image:alt"   content="Andrii Isachenko, data analyst — portrait photo">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html"
+      },
+      "headline": "RFM Segmentation and Customer Lifetime Value for E-commerce 2026: SQL Recipes That Show Who to Win Back",
+      "description": "Build RFM customer segments in SQL, avoid the NTILE ties trap, estimate customer lifetime value and turn segments into actions. Tested on PostgreSQL.",
+      "inLanguage": "en",
+      "datePublished": "2026-12-07T00:00:00Z",
+      "dateModified": "2026-12-07T00:00:00Z",
+      "author": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "keywords": "RFM analysis, RFM segmentation SQL, customer lifetime value, CLV, customer segmentation e-commerce, NTILE ties, PostgreSQL, DuckDB, retention, win-back, data analyst",
+      "articleSection": "Customer Analytics",
+      "wordCount": 1771,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "RFM analysis"
+        },
+        {
+          "@type": "Thing",
+          "name": "Customer segmentation"
+        },
+        {
+          "@type": "Thing",
+          "name": "Customer lifetime value"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://isachenko-andrii.github.io/articles/index.html",
+        "name": "Isachenko Andrii — Articles"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".article-title",
+          ".takeaways"
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://isachenko-andrii.github.io/#person",
+      "name": "Andrii Isachenko",
+      "alternateName": [
+        "Ісаченко Андрій",
+        "Isachenko Andrii"
+      ],
+      "url": "https://isachenko-andrii.github.io",
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "jobTitle": "Data Analyst",
+      "nationality": {
+        "@type": "Country",
+        "name": "Ukraine"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/isachenko-andrii/",
+        "https://github.com/isachenko-andrii",
+        "https://t.me/isachenko_andrii"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://isachenko-andrii.github.io/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://isachenko-andrii.github.io/articles/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "RFM and CLV 2026",
+          "item": "https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is RFM analysis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RFM analysis segments customers by Recency (days since the last purchase), Frequency (number of purchases) and Monetary value (total spend), using only transaction history. Each dimension is scored, usually from 1 to 5, and the combination defines segments such as Champions or At risk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I use quintiles or thresholds for RFM scores?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use quintiles for continuous measures such as monetary value, and business-defined thresholds for measures with many ties, such as frequency. Quintiles on tied values split identical customers into different scores."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many RFM segments should I create?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Start with five or six segments that each have a different action. More segments look precise but are harder to act on and to measure."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a good customer lifetime value formula for a small store?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A simple one is average order value × orders per year × gross margin × expected lifespan in years, calculated per segment. Replace the margin and lifespan assumptions with your own data, and consider predictive models such as BG/NBD once you have enough repeat purchases."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#0563bb; --primary-dark:#0352a0; --text:#2c3e50; --text-light:#666; --border:#e8ecf0; --bg-light:#f8fafc; --tag-bg:#e8f0fb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins',sans-serif; color:var(--text); background:#fff; line-height:1.7; overflow-x:hidden; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-left { display:flex; align-items:center; gap:16px; }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:14px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid var(--primary); transition:all 0.2s; white-space:nowrap; }
+    .back-btn:hover { background:var(--primary); color:#fff; }
+    .breadcrumbs { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-light); }
+    .breadcrumbs a { color:var(--primary); text-decoration:none; }
+    .breadcrumbs a:hover { text-decoration:underline; }
+    .breadcrumbs .sep { color:#ccc; }
+    .breadcrumbs .current { color:var(--text-light); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .top-bar-right { display:flex; align-items:center; gap:4px; }
+    .lang-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 10px; border-radius:14px; border:1.5px solid #0563bb; font-size:12px; font-weight:700; letter-spacing:0.4px; text-decoration:none; transition:all 0.2s; color:#0563bb; background:transparent; }
+    .lang-btn:hover { background:#e8f0fb; }
+    .lang-btn.active { background:#0563bb; color:#fff; cursor:default; pointer-events:none; }
+    .article-hero { width:100%; overflow:hidden; background:linear-gradient(135deg,#e8f0fb 0%,#cfe0f7 100%); }
+    .article-hero-placeholder { height:320px; display:flex; align-items:center; justify-content:center; }
+    .article-hero-placeholder i { font-size:90px; color:var(--primary); opacity:0.2; }
+    .article-wrapper { max-width:760px; margin:0 auto; padding:48px 24px 80px; overflow-x:hidden; }
+    .article-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .tag { background:var(--primary); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-secondary { background:var(--tag-bg); color:var(--primary); }
+    .meta-date,.meta-read { font-size:13px; color:var(--text-light); display:flex; align-items:center; gap:5px; }
+    .meta-read { margin-left:auto; }
+    .meta-date i,.meta-read i { color:var(--primary); }
+    .article-title { font-family:'Raleway',sans-serif; font-size:clamp(24px,4vw,38px); font-weight:700; line-height:1.25; color:var(--text); margin-bottom:16px; }
+    .article-subtitle { font-size:17px; color:var(--text-light); font-weight:400; line-height:1.6; margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .author-block { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:var(--bg-light); border-radius:10px; border-left:3px solid var(--primary); }
+    .author-avatar { width:48px; height:48px; border-radius:50%; flex-shrink:0; overflow:hidden; }
+    .author-avatar img { width:100%; height:100%; object-fit:cover; }
+    .author-info { flex:1; }
+    .author-name { font-weight:600; font-size:15px; }
+    .author-role { font-size:13px; color:var(--text-light); }
+    .author-links { display:flex; gap:10px; }
+    .author-links a { color:var(--text-light); font-size:16px; transition:color 0.2s; }
+    .author-links a:hover { color:var(--primary); }
+    .toc { background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:0 0 40px; }
+    .toc h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    .toc ol { margin:0 0 0 16px; }
+    .toc li { font-size:14px; margin-bottom:6px; }
+    .toc a { color:var(--primary); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .article-content h2 { font-family:'Raleway',sans-serif; font-size:24px; font-weight:700; color:var(--text); margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--tag-bg); }
+    .article-content h3 { font-size:19px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+    .article-content p { font-size:16px; color:#444; line-height:1.8; margin-bottom:18px; }
+    .article-content ul,.article-content ol { margin:0 0 18px 20px; }
+    .article-content li { font-size:16px; color:#444; line-height:1.8; margin-bottom:6px; }
+    .article-content strong { color:var(--text); }
+    .highlight-box { background:var(--bg-light); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; }
+    .highlight-box p { margin:0; color:var(--text); font-style:italic; }
+    .tip-box { background:#f0fdf4; border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#166534; }
+    .warn-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#92400e; }
+    .article-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; overflow-x:auto; display:block; }
+    .article-content th { background:var(--primary); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .article-content td { padding:9px 14px; border-bottom:1px solid var(--border); color:#444; }
+    .article-content tr:nth-child(even) td { background:var(--bg-light); }
+    .article-content code { background:#f0f4f8; color:var(--primary-dark); padding:2px 7px; border-radius:4px; font-size:14px; font-family:'Courier New',monospace; }
+    .article-tags { display:flex; flex-wrap:wrap; gap:8px; margin:40px 0 32px; padding-top:32px; border-top:1px solid var(--border); }
+    .article-tags span { font-size:12px; color:var(--text-light); align-self:center; font-weight:500; }
+    .article-tags a { background:var(--tag-bg); color:var(--primary); font-size:13px; font-weight:500; padding:4px 12px; border-radius:20px; text-decoration:none; transition:all 0.2s; }
+    .article-tags a:hover { background:var(--primary); color:#fff; }
+    .article-nav { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px; }
+    .article-nav a { display:flex; flex-direction:column; gap:4px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:all 0.2s; }
+    .article-nav a:hover { border-color:var(--primary); background:var(--bg-light); }
+    .article-nav a.next { text-align:right; }
+    .article-nav .nav-label { font-size:11px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; display:flex; align-items:center; gap:5px; }
+    .article-nav a.next .nav-label { justify-content:flex-end; }
+    .article-nav .nav-title { font-size:14px; font-weight:600; color:var(--primary); line-height:1.4; }
+    .article-footer { background:#f8fafc; border-top:1px solid #e8ecf0; padding:40px 24px 32px; text-align:center; }
+    .footer-social { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
+    .footer-social a { width:42px; height:42px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; text-decoration:none; transition:all 0.25s; }
+    .footer-social a:hover { background:#0352a0; transform:translateY(-3px); }
+    .footer-copy { font-size:13px; color:#666; line-height:2; }
+    .footer-copy a { color:#0563bb; text-decoration:none; }
+    .back-to-main { margin-top:22px; }
+    .back-to-main a { display:inline-flex; align-items:center; gap:8px; color:#0563bb; text-decoration:none; font-weight:500; font-size:15px; border:1px solid #e8ecf0; padding:10px 24px; border-radius:25px; transition:all 0.2s; background:#fff; }
+    .back-to-main a:hover { background:#0563bb; color:#fff; border-color:#0563bb; }
+    #scrollTopBtn { position:fixed; bottom:28px; right:24px; z-index:999; width:44px; height:44px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; box-shadow:0 4px 16px rgba(5,99,187,0.4); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; }
+    #scrollTopBtn.visible { opacity:1; pointer-events:auto; }
+    #scrollTopBtn:hover { background:#0352a0; transform:translateY(-3px); }
+    @media (max-width:600px) { .top-bar{padding:0 16px;} .breadcrumbs{display:none;} .article-wrapper{padding:32px 16px 60px;} .article-nav{grid-template-columns:1fr;} .article-nav a.next{text-align:left;} .article-nav a.next .nav-label{justify-content:flex-start;} .author-links{display:none;} #scrollTopBtn{bottom:18px;right:14px;width:40px;height:40px;font-size:20px;} }
+  
+    pre { background:#1e2a3a; color:#e2e8f0; border-radius:10px; padding:20px 22px; margin:24px 0; overflow-x:auto; font-size:13px; font-family:'Courier New',monospace; line-height:1.7; white-space:pre; -webkit-overflow-scrolling:touch; }
+    .article-content pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+    .article-content ul.related { list-style:none; margin-left:0; }
+    .article-content ul.related li { margin-bottom:10px; }
+    .article-content ul.related a { color:var(--primary); text-decoration:none; font-weight:500; }
+    .article-content ul.related a:hover { text-decoration:underline; }
+    .tip-box.takeaways ul { margin:8px 0 0 18px; }
+    .tip-box.takeaways li { font-size:15px; color:#166534; margin-bottom:4px; }
+    .tip-box.takeaways strong { color:#14532d; }
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E01F5VDKVM"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-E01F5VDKVM');</script>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-bar-left">
+    <a href="index.html" class="back-btn"><i class="bi bi-arrow-left"></i> Back</a>
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="index.html">Blog</a><span class="sep">›</span>
+      <a href="index.html">Articles</a><span class="sep">›</span>
+      <span class="current">RFM and CLV 2026</span>
+    </nav>
+  </div>
+  <div class="top-bar-right">
+    <a href="2026-12-07-rfm-segmentation-clv-ecommerce.html" class="lang-btn active" aria-current="page" title="English">EN</a>
+    <a href="2026-12-07-rfm-segmentation-clv-ecommerce-ua.html" class="lang-btn" title="Українська">UA</a>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <div class="article-hero-placeholder"><i class="bi bi-people"></i></div>
+</div>
+
+<main class="article-wrapper">
+
+  <div class="article-meta">
+    <span class="tag">RFM Analysis</span>
+    <span class="tag tag-secondary">Customer Analytics</span>
+    <span class="tag tag-secondary">SQL</span>
+    <span class="meta-date"><i class="bi bi-calendar3"></i> <time datetime="2026-12-07">2026-12-07</time></span>
+    <span class="meta-read"><i class="bi bi-clock"></i> 11 min</span>
+  </div>
+
+  <h1 class="article-title">RFM Segmentation and Customer Lifetime Value for E-commerce 2026: SQL Recipes That Show Who to Win Back</h1>
+  <p class="article-subtitle">Every online store has a few customers who quietly pay the bills and many who bought once and vanished. RFM analysis finds them with nothing more than an orders table: how recently a customer bought, how often, and how much they spent. This guide builds RFM segments in plain SQL on a simulated store, shows a subtle scoring trap that silently corrupts many tutorials, and turns segments into concrete actions and a lifetime-value estimate.</p>
+
+  <div class="author-block">
+    <div class="author-avatar"><img src="../assets/img/profile-img.webp" alt="Isachenko Andrii"></div>
+    <div class="author-info">
+      <div class="author-name">Isachenko Andrii</div>
+      <div class="author-role">Data Analyst · Open to work</div>
+    </div>
+    <div class="author-links">
+      <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>
+      <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener"><i class="bi bi-github"></i></a>
+      <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a>
+    </div>
+  </div>
+
+  <div class="tip-box takeaways"><strong>Key takeaways</strong><ul><li><strong>RFM</strong> scores each customer by <strong>R</strong>ecency (days since the last order), <strong>F</strong>requency (number of orders) and <strong>M</strong>onetary value (total spend). It needs only an orders table.</li><li>Score R and F with <strong>business-defined thresholds</strong> and M with quintiles. <strong>Avoid <code>NTILE</code> on columns full of ties</strong>: in the test data it gave identical one-order customers three different frequency scores.</li><li>In the simulated store, <strong>“At risk” customers were 16.8% of customers but held 33.4% of revenue</strong>, while Champions were 5.3% of customers and 18.6% of revenue — segmentation shows where the money is exposed.</li><li>Use <strong>historical CLV</strong> (order value × orders per year × margin × expected lifespan) for decisions today, and probabilistic models such as BG/NBD when you have enough repeat purchases.</li><li>A segment without an <strong>action, an owner and a measurement</strong> is just a label.</li></ul></div>
+
+  <div class="toc">
+    <h4>📋 Table of Contents</h4>
+    <ol>
+      <li><a href="#what">What RFM Is and Why It Still Works</a></li>
+      <li><a href="#data">The Scenario and the Data</a></li>
+      <li><a href="#sql">Building RFM in SQL</a></li>
+      <li><a href="#results">What the Segments Show</a></li>
+      <li><a href="#trap">The NTILE Ties Trap</a></li>
+      <li><a href="#actions">From Segments to Actions</a></li>
+      <li><a href="#clv">Customer Lifetime Value: From Simple to Predictive</a></li>
+      <li><a href="#pitfalls">Pitfalls and Privacy</a></li>
+      <li><a href="#faq">Frequently asked questions</a></li>
+      <li><a href="#related">Related reading</a></li>
+    </ol>
+  </div>
+
+  <article class="article-content">
+
+
+  <h2 id="what">What RFM Is and Why It Still Works</h2>
+  <p><strong>RFM analysis</strong> is a customer-segmentation method that scores every customer on three behaviors taken from transaction history: <strong>Recency</strong> (how long ago the last purchase was), <strong>Frequency</strong> (how many purchases) and <strong>Monetary value</strong> (how much was spent). It remains popular because it is transparent, needs no machine learning and produces segments that marketing and category teams can act on immediately — which is why it pairs naturally with the category analytics in the <a href="2026-10-14-demand-forecasting-for-analysts.html">demand forecasting</a> and <a href="2026-09-13-abc-analysis-inventory-optimization.html">ABC-XYZ</a> articles: those classify <em>products</em>, RFM classifies <em>customers</em>.</p>
+
+  <h2 id="data">The Scenario and the Data</h2>
+  <p>To keep the example honest and reproducible, the data is simulated: an online store with 5,000 customers, observed from January 2025 to 30 November 2026 (snapshot date 1 December 2026). Each customer has their own purchase rate, typical order value and a “lifetime” after which they go quiet — so the data contains active loyalists, one-time buyers and lapsed customers. This script generates the file (13,448 orders, total revenue about 574,000):</p>
+  <pre><code>import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+N = 5000                                              # customers
+start, snapshot = pd.Timestamp(&quot;2025-01-01&quot;), pd.Timestamp(&quot;2026-12-01&quot;)
+days = (snapshot - start).days                        # observation window
+
+rows = []
+for cid in range(1, N + 1):
+    first = int(rng.integers(0, days))                # day of the first purchase
+    rate = rng.gamma(shape=0.8, scale=0.012)          # purchases per day while &quot;active&quot;
+    lifetime = rng.exponential(250)                   # days until the customer goes quiet
+    aov = rng.lognormal(mean=3.6, sigma=0.5)          # typical order value
+    t = first
+    while t &lt; min(days, first + lifetime):
+        rows.append((cid, start + pd.Timedelta(days=t), round(float(aov * rng.lognormal(0, 0.3)), 2)))
+        t += max(1, int(rng.exponential(1 / max(rate, 1e-4))))     # gap to the next order
+
+orders = pd.DataFrame(rows, columns=[&quot;customer_id&quot;, &quot;order_date&quot;, &quot;amount&quot;]).sort_values([&quot;order_date&quot;, &quot;customer_id&quot;])
+orders.insert(0, &quot;order_id&quot;, range(1, len(orders) + 1))
+orders.to_csv(&quot;orders.csv&quot;, index=False)
+print(len(orders), &quot;orders,&quot;, orders.customer_id.nunique(), &quot;customers&quot;)</code></pre>
+  <p>Load it into PostgreSQL (the same SQL also runs on DuckDB):</p>
+  <pre><code>CREATE TABLE orders (order_id INT, customer_id INT, order_date DATE, amount NUMERIC(10,2));
+\copy orders FROM &#x27;orders.csv&#x27; WITH (FORMAT csv, HEADER true)</code></pre>
+
+  <h2 id="sql">Building RFM in SQL</h2>
+  <p>The query computes the three raw measures per customer, scores them from 1 to 5 and assigns a segment. <strong>Recency and frequency use fixed thresholds</strong> that a business can explain (“ordered in the last 30 days”, “eight or more orders”); monetary value uses quintiles because it is continuous, with <code>customer_id</code> as a tie-breaker so results are deterministic.</p>
+  <pre><code>-- rfm.sql: one row per customer with R, F, M scores and a segment (snapshot date = 2026-12-01)
+DROP TABLE IF EXISTS rfm;
+CREATE TABLE rfm AS
+WITH base AS (
+    SELECT customer_id,
+           DATE &#x27;2026-12-01&#x27; - MAX(order_date) AS recency_days,   -- days since the last order
+           COUNT(*)                            AS frequency,      -- number of orders
+           SUM(amount)                         AS monetary        -- total spend
+    FROM orders
+    WHERE order_date &lt; DATE &#x27;2026-12-01&#x27; AND amount &gt; 0
+    GROUP BY customer_id
+), scored AS (
+    SELECT b.*,
+           CASE WHEN recency_days &lt;= 30  THEN 5 WHEN recency_days &lt;= 60  THEN 4
+                WHEN recency_days &lt;= 120 THEN 3 WHEN recency_days &lt;= 240 THEN 2 ELSE 1 END AS r,
+           CASE WHEN frequency &gt;= 8 THEN 5 WHEN frequency &gt;= 5 THEN 4
+                WHEN frequency &gt;= 3 THEN 3 WHEN frequency = 2  THEN 2 ELSE 1 END           AS f,
+           NTILE(5) OVER (ORDER BY monetary, customer_id)                                  AS m
+    FROM base b
+)
+SELECT *,
+       CASE WHEN r &gt;= 4 AND f &gt;= 4 THEN &#x27;Champions&#x27;
+            WHEN r &gt;= 3 AND f &gt;= 3 THEN &#x27;Loyal&#x27;
+            WHEN r &gt;= 4 AND f = 1  THEN &#x27;New&#x27;
+            WHEN r &lt;= 2 AND f &gt;= 3 THEN &#x27;At risk&#x27;
+            WHEN r &lt;= 2            THEN &#x27;Hibernating&#x27;
+            ELSE &#x27;Needs attention&#x27; END AS segment
+FROM scored;</code></pre>
+  <p>The summary query shows how big each segment is and how much revenue it carries:</p>
+  <pre><code>-- rfm_summary.sql: how big is each segment and how much revenue does it carry?
+SELECT segment,
+       COUNT(*)                                                       AS customers,
+       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1)             AS pct_customers,
+       ROUND(SUM(monetary))                                           AS revenue,
+       ROUND(100.0 * SUM(monetary) / SUM(SUM(monetary)) OVER (), 1)   AS pct_revenue,
+       ROUND(AVG(monetary), 1)                                        AS avg_revenue_per_customer
+FROM rfm
+GROUP BY segment
+ORDER BY revenue DESC;</code></pre>
+
+  <h2 id="results">What the Segments Show</h2>
+  <p>On the simulated store, PostgreSQL 16 and DuckDB returned identical per-customer scores and this summary:</p>
+  <table>
+    <tr><th>Segment</th><th>Customers</th><th>% of customers</th><th>Revenue</th><th>% of revenue</th><th>Avg revenue per customer</th></tr>
+    <tr><td>At risk</td><td>842</td><td>16.8%</td><td>191,939</td><td>33.4%</td><td>228.0</td></tr>
+    <tr><td>Hibernating</td><td>2,591</td><td>51.8%</td><td>139,147</td><td>24.2%</td><td>53.7</td></tr>
+    <tr><td>Champions</td><td>266</td><td>5.3%</td><td>106,556</td><td>18.6%</td><td>400.6</td></tr>
+    <tr><td>Loyal</td><td>395</td><td>7.9%</td><td>82,716</td><td>14.4%</td><td>209.4</td></tr>
+    <tr><td>Needs attention</td><td>576</td><td>11.5%</td><td>38,169</td><td>6.7%</td><td>66.3</td></tr>
+    <tr><td>New</td><td>330</td><td>6.6%</td><td>15,424</td><td>2.7%</td><td>46.7</td></tr>
+  </table>
+  <p>Two findings stand out, and both are typical of real stores. First, the <strong>“At risk” group is the largest revenue pool</strong>: customers who used to buy often (three or more orders) but have not ordered for more than 120 days account for a third of all revenue. Second, <strong>more than half the customer base is hibernating</strong> and contributes less than a quarter of revenue — an expensive audience to market to. Of the 842 at-risk customers, 733 are in the top two spending quintiles (M ≥ 4), which gives the win-back campaign a clear priority list.</p>
+
+  <h2 id="trap">The NTILE Ties Trap</h2>
+  <p>Many RFM tutorials score all three dimensions with <code>NTILE(5)</code>. That works for continuous values, but frequency is full of ties: in this store, 2,552 of 5,000 customers placed exactly one order. <code>NTILE</code> must split rows into equal-sized groups, so it cuts <em>through</em> the block of identical values:</p>
+  <pre><code>-- the pitfall: customers with the SAME frequency get DIFFERENT NTILE scores
+WITH base AS (SELECT customer_id, COUNT(*) AS frequency FROM orders GROUP BY customer_id),
+scored AS (SELECT frequency, NTILE(5) OVER (ORDER BY frequency) AS f_ntile FROM base)
+SELECT f_ntile AS ntile_score, COUNT(*) AS customers_with_1_order
+FROM scored WHERE frequency = 1
+GROUP BY 1 ORDER BY 1;</code></pre>
+  <table>
+    <tr><th>NTILE score</th><th>Customers with exactly 1 order</th></tr>
+    <tr><td>1</td><td>1,000</td></tr>
+    <tr><td>2</td><td>1,000</td></tr>
+    <tr><td>3</td><td>552</td></tr>
+  </table>
+  <div class="warn-box">⚠️ Customers with identical behavior received three different frequency scores, and which of them landed in which bucket depends on the physical row order. Segments built on such scores are partly arbitrary. Use explicit thresholds for columns with many ties, and add a tie-breaker (such as <code>customer_id</code>) when you do use <code>NTILE</code>.</div>
+
+  <h2 id="actions">From Segments to Actions</h2>
+  <table>
+    <tr><th>Segment</th><th>Rule</th><th>Typical action</th></tr>
+    <tr><td>Champions</td><td>R ≥ 4 and F ≥ 4</td><td>Reward and involve: early access, referrals, reviews. Discounts are rarely needed.</td></tr>
+    <tr><td>Loyal</td><td>R ≥ 3 and F ≥ 3</td><td>Cross-sell and loyalty program; nudge toward Champions.</td></tr>
+    <tr><td>New</td><td>R ≥ 4 and F = 1</td><td>Onboarding and a second-purchase incentive — the most important conversion in the funnel.</td></tr>
+    <tr><td>At risk</td><td>R ≤ 2 and F ≥ 3</td><td>Personal win-back offer; start with M ≥ 4.</td></tr>
+    <tr><td>Hibernating</td><td>R ≤ 2 (and F ≤ 2)</td><td>Low-cost reactivation or sunset the list; avoid heavy spend.</td></tr>
+    <tr><td>Needs attention</td><td>Everything else</td><td>Light nudges; re-score next month.</td></tr>
+  </table>
+  <p>Treat the rules as a starting point. Review segment sizes monthly, test actions against a control group, and adjust thresholds to your purchase cycle: a store selling mattresses and a store selling coffee need very different recency windows.</p>
+
+  <h2 id="clv">Customer Lifetime Value: From Simple to Predictive</h2>
+  <p><strong>Customer lifetime value (CLV)</strong> estimates the total profit a customer will generate over the relationship. A transparent starting formula is:</p>
+  <p style="text-align:center;"><strong>CLV = average order value × orders per year × gross margin × expected lifespan (years)</strong></p>
+  <p>For example, with the simulated store's average order value of 42.68, two orders per year, an <em>assumed</em> 30% margin and a two-year lifespan, CLV is about 42.68 × 2 × 0.30 × 2 ≈ 51. The margin and lifespan are assumptions you must replace with your own numbers, and you should calculate CLV <em>per segment</em>, not as one average.</p>
+  <p>When you have enough repeat purchases, probabilistic “buy-till-you-die” models (BG/NBD for purchase frequency and dropout, Gamma-Gamma for order value) predict future purchases per customer. The original <code>lifetimes</code> Python library is in maintenance mode; <a href="https://www.pymc-marketing.io/" target="_blank" rel="noopener">PyMC-Marketing</a> is the actively developed Bayesian successor. Start with the simple formula and move to predictive models only if the decisions justify the extra complexity.</p>
+
+  <h2 id="pitfalls">Pitfalls and Privacy</h2>
+  <ul>
+    <li><strong>Fix the snapshot date</strong> in the query (as above) so results are reproducible; <code>CURRENT_DATE</code> changes every day.</li>
+    <li><strong>Exclude cancellations and returns</strong> before computing frequency and monetary value, and decide how to treat refunds.</li>
+    <li><strong>Guest checkout hides customers.</strong> If one person appears under several emails, frequency is understated; clean identifiers first (see the <a href="2026-11-18-sql-data-cleaning-pipeline.html">SQL cleaning pipeline</a>).</li>
+    <li><strong>Mind the purchase cycle.</strong> Infrequent categories distort recency; calculate RFM per category where behavior differs.</li>
+    <li><strong>Handle personal data carefully.</strong> Use pseudonymous customer IDs for analysis, keep contact details separate, and make sure you have a legal basis for marketing messages (for example under GDPR) — governance rules from the <a href="2026-09-06-data-governance-ai-era.html">data governance article</a> apply.</li>
+  </ul>
+  <div class="highlight-box"><p>The point of RFM is not the labels but the prioritization: it tells a small team which customers deserve attention first, and what that attention is worth. A monthly rerun of one SQL script, plus a short list of actions per segment, is often more valuable than a sophisticated model nobody acts on.</p></div>
+
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <h3>What is RFM analysis?</h3>
+  <p>RFM analysis segments customers by Recency (days since the last purchase), Frequency (number of purchases) and Monetary value (total spend), using only transaction history. Each dimension is scored, usually from 1 to 5, and the combination defines segments such as Champions or At risk.</p>
+  <h3>Should I use quintiles or thresholds for RFM scores?</h3>
+  <p>Use quintiles for continuous measures such as monetary value, and business-defined thresholds for measures with many ties, such as frequency. Quintiles on tied values split identical customers into different scores.</p>
+  <h3>How many RFM segments should I create?</h3>
+  <p>Start with five or six segments that each have a different action. More segments look precise but are harder to act on and to measure.</p>
+  <h3>What is a good customer lifetime value formula for a small store?</h3>
+  <p>A simple one is average order value × orders per year × gross margin × expected lifespan in years, calculated per segment. Replace the margin and lifespan assumptions with your own data, and consider predictive models such as BG/NBD once you have enough repeat purchases.</p>
+
+  <h2 id="related">Related reading</h2>
+  <ul class="related"><li><a href="2026-09-13-abc-analysis-inventory-optimization.html">ABC Analysis and Inventory Optimization for Category Managers 2026</a></li><li><a href="2026-11-18-sql-data-cleaning-pipeline.html">SQL Data Cleaning in 2026: A Repeatable Pipeline From Raw CSV to a Clean Dataset and an Anomaly Report</a></li><li><a href="2026-10-21-data-storytelling-dashboard-design.html">Data Storytelling and Dashboard Design 2026: From Charts to Decisions</a></li></ul>
+
+  </article>
+
+  <div class="article-tags">
+    <span>Tags:</span>
+    <a href="index.html">RFM Analysis</a>
+    <a href="index.html">Customer Segmentation</a>
+    <a href="index.html">CLV</a>
+    <a href="index.html">SQL</a>
+    <a href="index.html">E-commerce</a>
+  </div>
+
+  <nav class="article-nav">
+    <a href="index.html" class="prev">
+      <span class="nav-label"><i class="bi bi-arrow-left"></i> All Articles</span>
+      <span class="nav-title">Back to articles</span>
+    </a>
+    <a href="2026-11-28-duckdb-parquet-laptop-analytics.html" class="next">
+      <span class="nav-label">Previous <i class="bi bi-arrow-right"></i></span>
+      <span class="nav-title">DuckDB and Parquet on a Modest Laptop</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="article-footer">
+  <div class="footer-social">
+    <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+    <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+    <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+    <a href="mailto:andrii.isachenko@gmail.com" target="_blank"><i class="bi bi-envelope"></i></a>
+  </div>
+  <div class="footer-copy">
+    <span>Copyright <a href="https://isachenko-andrii.github.io/index.html">Isachenko Andrii</a> All Rights Reserved</span><br>
+    <span>Designed by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span>
+  </div>
+  <div class="back-to-main">
+    <a href="../index.html"><i class="bi bi-house"></i> Back to home page</a>
+  </div>
+</footer>
+
+<a href="#" id="scrollTopBtn" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+<script>
+(function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(!b)return;
+  window.addEventListener('scroll',function(){b.classList.toggle('visible',window.pageYOffset>320);},{passive:true});
+  b.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>

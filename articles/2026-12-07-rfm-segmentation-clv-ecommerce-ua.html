@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>RFM-сегментація та пожиттєва цінність клієнта в e-commerce 2026: SQL-рецепти, що показують, кого повертати | Ісаченко Андрій</title>
+  <meta name="description" content="RFM-сегменти в SQL, пастка NTILE з однаковими значеннями, пожиттєва цінність клієнта й перетворення сегментів на дії. Перевірено на PostgreSQL і DuckDB.">
+  <meta name="keywords" content="RFM-аналіз, RFM-сегментація SQL, пожиттєва цінність клієнта, CLV, сегментація клієнтів e-commerce, NTILE, PostgreSQL, DuckDB, утримання клієнтів, повернення клієнтів, аналітик даних">
+  <meta name="author" content="Isachenko Andrii">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html">
+  <link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html">
+  <link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html">
+  <link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html">
+
+  <meta property="og:type"                content="article">
+  <meta property="og:url"                 content="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html">
+  <meta property="og:title"               content="RFM-сегментація та пожиттєва цінність клієнта 2026">
+  <meta property="og:description"         content="RFM у звичайному SQL: правила оцінювання, пастка NTILE, таблиця «сегмент → дія» і проста формула CLV — перевірено на PostgreSQL 16 та DuckDB.">
+  <meta property="og:image"               content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta property="og:image:alt"           content="Андрій Ісаченко, аналітик даних — портретне фото">
+  <meta property="og:image:width"         content="1200">
+  <meta property="og:image:height"        content="630">
+  <meta property="og:locale"              content="uk_UA">
+  <meta property="article:published_time" content="2026-12-07T00:00:00Z">
+  <meta property="article:modified_time"  content="2026-12-07T00:00:00Z">
+  <meta property="article:author"         content="Ісаченко Андрій">
+  <meta property="article:section"        content="Аналітика клієнтів">
+  <meta property="article:tag" content="RFM-аналіз">
+  <meta property="article:tag" content="Сегментація клієнтів">
+  <meta property="article:tag" content="CLV">
+  <meta property="article:tag" content="SQL">
+  <meta property="article:tag" content="E-commerce">
+
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="RFM-сегментація та пожиттєва цінність клієнта 2026">
+  <meta name="twitter:description" content="RFM у звичайному SQL: правила оцінювання, пастка NTILE, таблиця «сегмент → дія» і проста формула CLV — перевірено на PostgreSQL 16 та DuckDB.">
+  <meta name="twitter:image"       content="https://isachenko-andrii.github.io/assets/img/profile-img.webp">
+  <meta name="twitter:image:alt"   content="Андрій Ісаченко, аналітик даних — портретне фото">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html"
+      },
+      "headline": "RFM-сегментація та пожиттєва цінність клієнта в e-commerce 2026: SQL-рецепти, що показують, кого повертати",
+      "description": "RFM-сегменти в SQL, пастка NTILE з однаковими значеннями, пожиттєва цінність клієнта й перетворення сегментів на дії. Перевірено на PostgreSQL і DuckDB.",
+      "inLanguage": "uk",
+      "datePublished": "2026-12-07T00:00:00Z",
+      "dateModified": "2026-12-07T00:00:00Z",
+      "author": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://isachenko-andrii.github.io/#person"
+      },
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "keywords": "RFM-аналіз, RFM-сегментація SQL, пожиттєва цінність клієнта, CLV, сегментація клієнтів e-commerce, NTILE, PostgreSQL, DuckDB, утримання клієнтів, повернення клієнтів, аналітик даних",
+      "articleSection": "Аналітика клієнтів",
+      "wordCount": 1634,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "RFM-аналіз"
+        },
+        {
+          "@type": "Thing",
+          "name": "Сегментація клієнтів"
+        },
+        {
+          "@type": "Thing",
+          "name": "Пожиттєва цінність клієнта"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://isachenko-andrii.github.io/articles/index-ua.html",
+        "name": "Isachenko Andrii — Статті"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".article-title",
+          ".takeaways"
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://isachenko-andrii.github.io/#person",
+      "name": "Andrii Isachenko",
+      "alternateName": [
+        "Ісаченко Андрій",
+        "Isachenko Andrii"
+      ],
+      "url": "https://isachenko-andrii.github.io",
+      "image": "https://isachenko-andrii.github.io/assets/img/profile-img.webp",
+      "jobTitle": "Data Analyst",
+      "nationality": {
+        "@type": "Country",
+        "name": "Ukraine"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/isachenko-andrii/",
+        "https://github.com/isachenko-andrii",
+        "https://t.me/isachenko_andrii"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Блог",
+          "item": "https://isachenko-andrii.github.io/index-ua.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Статті",
+          "item": "https://isachenko-andrii.github.io/articles/index-ua.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "RFM і CLV 2026",
+          "item": "https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Що таке RFM-аналіз?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RFM-аналіз сегментує клієнтів за Recency (днів від останньої покупки), Frequency (кількістю покупок) і Monetary value (загальними витратами), використовуючи лише історію транзакцій. Кожен вимір оцінюється, зазвичай від 1 до 5, а їхня комбінація визначає сегменти на кшталт Champions чи At risk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Що краще для RFM-оцінок — квінтилі чи пороги?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Квінтилі — для неперервних показників на кшталт грошової цінності, а бізнес-пороги — для показників із багатьма однаковими значеннями, як-от частота. Квінтилі на однакових значеннях розбивають ідентичних клієнтів на різні оцінки."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Скільки RFM-сегментів створювати?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Почніть із п'яти-шести сегментів, кожен з яких має іншу дію. Більше сегментів виглядає точнішим, але складніше діяти й вимірювати."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Яка хороша формула пожиттєвої цінності клієнта для невеликого магазину?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Проста: середня вартість замовлення × замовлень на рік × валова маржа × очікуваний термін життя в роках, по сегментах. Замініть припущення про маржу й термін життя власними даними та розгляньте прогнозні моделі, як-от BG/NBD, коли повторних покупок достатньо."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --primary:#0563bb; --primary-dark:#0352a0; --text:#2c3e50; --text-light:#666; --border:#e8ecf0; --bg-light:#f8fafc; --tag-bg:#e8f0fb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins',sans-serif; color:var(--text); background:#fff; line-height:1.7; overflow-x:hidden; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+    .top-bar-left { display:flex; align-items:center; gap:16px; }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:14px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid var(--primary); transition:all 0.2s; white-space:nowrap; }
+    .back-btn:hover { background:var(--primary); color:#fff; }
+    .breadcrumbs { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-light); }
+    .breadcrumbs a { color:var(--primary); text-decoration:none; }
+    .breadcrumbs a:hover { text-decoration:underline; }
+    .breadcrumbs .sep { color:#ccc; }
+    .breadcrumbs .current { color:var(--text-light); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .top-bar-right { display:flex; align-items:center; gap:4px; }
+    .lang-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 10px; border-radius:14px; border:1.5px solid #0563bb; font-size:12px; font-weight:700; letter-spacing:0.4px; text-decoration:none; transition:all 0.2s; color:#0563bb; background:transparent; }
+    .lang-btn:hover { background:#e8f0fb; }
+    .lang-btn.active { background:#0563bb; color:#fff; cursor:default; pointer-events:none; }
+    .article-hero { width:100%; max-height:480px; overflow:hidden; background:linear-gradient(135deg,#e8f0fb 0%,#cfe0f7 100%); }
+    .article-hero-placeholder { height:320px; display:flex; align-items:center; justify-content:center; }
+    .article-hero-placeholder i { font-size:90px; color:var(--primary); opacity:0.2; }
+    .article-wrapper { max-width:760px; margin:0 auto; padding:48px 24px 80px; overflow-x:hidden; }
+    .article-meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .tag { background:var(--primary); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-secondary { background:var(--tag-bg); color:var(--primary); }
+    .meta-date,.meta-read { font-size:13px; color:var(--text-light); display:flex; align-items:center; gap:5px; }
+    .meta-read { margin-left:auto; }
+    .meta-date i,.meta-read i { color:var(--primary); }
+    .article-title { font-family:'Raleway',sans-serif; font-size:clamp(24px,4vw,38px); font-weight:700; line-height:1.25; color:var(--text); margin-bottom:16px; }
+    .article-subtitle { font-size:17px; color:var(--text-light); font-weight:400; line-height:1.6; margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .author-block { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:var(--bg-light); border-radius:10px; border-left:3px solid var(--primary); }
+    .author-avatar { width:48px; height:48px; border-radius:50%; flex-shrink:0; background:var(--tag-bg); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--primary); overflow:hidden; }
+    .author-avatar img { width:100%; height:100%; object-fit:cover; }
+    .author-info { flex:1; }
+    .author-name { font-weight:600; font-size:15px; }
+    .author-role { font-size:13px; color:var(--text-light); }
+    .author-links { display:flex; gap:10px; }
+    .author-links a { color:var(--text-light); font-size:16px; transition:color 0.2s; }
+    .author-links a:hover { color:var(--primary); }
+    .toc { background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:0 0 40px; }
+    .toc h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    .toc ol { margin:0 0 0 16px; }
+    .toc li { font-size:14px; margin-bottom:6px; }
+    .toc a { color:var(--primary); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .article-content h2 { font-family:'Raleway',sans-serif; font-size:24px; font-weight:700; color:var(--text); margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid var(--tag-bg); }
+    .article-content h3 { font-size:19px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+    .article-content p { font-size:16px; color:#444; line-height:1.8; margin-bottom:18px; }
+    .article-content ul,.article-content ol { margin:0 0 18px 20px; }
+    .article-content li { font-size:16px; color:#444; line-height:1.8; margin-bottom:6px; }
+    .article-content strong { color:var(--text); }
+    .highlight-box { background:var(--bg-light); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; }
+    .highlight-box p { margin:0; color:var(--text); font-style:italic; }
+    .tip-box { background:#f0fdf4; border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#166534; }
+    .warn-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; padding:16px 20px; margin:24px 0; font-size:15px; color:#92400e; }
+    .article-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; overflow-x:auto; display:block; }
+    .article-content th { background:var(--primary); color:#fff; padding:10px 14px; text-align:left; font-weight:600; }
+    .article-content td { padding:9px 14px; border-bottom:1px solid var(--border); color:#444; }
+    .article-content tr:nth-child(even) td { background:var(--bg-light); }
+    .article-content code { background:#f0f4f8; color:var(--primary-dark); padding:2px 7px; border-radius:4px; font-size:14px; font-family:'Courier New',monospace; }
+    .article-tags { display:flex; flex-wrap:wrap; gap:8px; margin:40px 0 32px; padding-top:32px; border-top:1px solid var(--border); }
+    .article-tags span { font-size:12px; color:var(--text-light); align-self:center; font-weight:500; }
+    .article-tags a { background:var(--tag-bg); color:var(--primary); font-size:13px; font-weight:500; padding:4px 12px; border-radius:20px; text-decoration:none; transition:all 0.2s; }
+    .article-tags a:hover { background:var(--primary); color:#fff; }
+    .article-nav { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px; }
+    .article-nav a { display:flex; flex-direction:column; gap:4px; padding:16px 20px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:all 0.2s; }
+    .article-nav a:hover { border-color:var(--primary); background:var(--bg-light); }
+    .article-nav a.next { text-align:right; }
+    .article-nav .nav-label { font-size:11px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; display:flex; align-items:center; gap:5px; }
+    .article-nav a.next .nav-label { justify-content:flex-end; }
+    .article-nav .nav-title { font-size:14px; font-weight:600; color:var(--primary); line-height:1.4; }
+    .article-footer { background:#f8fafc; border-top:1px solid #e8ecf0; padding:40px 24px 32px; text-align:center; }
+    .footer-social { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
+    .footer-social a { width:42px; height:42px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; text-decoration:none; transition:all 0.25s; }
+    .footer-social a:hover { background:#0352a0; transform:translateY(-3px); }
+    .footer-copy { font-size:13px; color:#666; line-height:2; }
+    .footer-copy a { color:#0563bb; text-decoration:none; }
+    .back-to-main { margin-top:22px; }
+    .back-to-main a { display:inline-flex; align-items:center; gap:8px; color:#0563bb; text-decoration:none; font-weight:500; font-size:15px; border:1px solid #e8ecf0; padding:10px 24px; border-radius:25px; transition:all 0.2s; background:#fff; }
+    .back-to-main a:hover { background:#0563bb; color:#fff; border-color:#0563bb; }
+    #scrollTopBtn { position:fixed; bottom:28px; right:24px; z-index:999; width:44px; height:44px; border-radius:50%; background:#0563bb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; text-decoration:none; box-shadow:0 4px 16px rgba(5,99,187,0.4); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; }
+    #scrollTopBtn.visible { opacity:1; pointer-events:auto; }
+    #scrollTopBtn:hover { background:#0352a0; transform:translateY(-3px); }
+    table { overflow-x:auto; display:block; max-width:100%; }
+    @media (max-width:600px) {
+      .top-bar { padding:0 16px; }
+      .breadcrumbs { display:none; }
+      .article-wrapper { padding:32px 16px 60px; }
+      .article-nav { grid-template-columns:1fr; }
+      .article-nav a.next { text-align:left; }
+      .article-nav a.next .nav-label { justify-content:flex-start; }
+      .author-links { display:none; }
+      #scrollTopBtn { bottom:18px; right:14px; width:40px; height:40px; font-size:20px; }
+    }
+  
+    pre { background:#1e2a3a; color:#e2e8f0; border-radius:10px; padding:20px 22px; margin:24px 0; overflow-x:auto; font-size:13px; font-family:'Courier New',monospace; line-height:1.7; white-space:pre; -webkit-overflow-scrolling:touch; }
+    .article-content pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+    .article-content ul.related { list-style:none; margin-left:0; }
+    .article-content ul.related li { margin-bottom:10px; }
+    .article-content ul.related a { color:var(--primary); text-decoration:none; font-weight:500; }
+    .article-content ul.related a:hover { text-decoration:underline; }
+    .tip-box.takeaways ul { margin:8px 0 0 18px; }
+    .tip-box.takeaways li { font-size:15px; color:#166534; margin-bottom:4px; }
+    .tip-box.takeaways strong { color:#14532d; }
+  </style>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E01F5VDKVM"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-E01F5VDKVM');</script>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-bar-left">
+    <a href="index-ua.html" class="back-btn"><i class="bi bi-arrow-left"></i> Назад</a>
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="index-ua.html">Блог</a><span class="sep">›</span>
+      <a href="index-ua.html">Статті</a><span class="sep">›</span>
+      <span class="current">RFM і CLV 2026</span>
+    </nav>
+  </div>
+  <div class="top-bar-right">
+    <a href="2026-12-07-rfm-segmentation-clv-ecommerce.html" class="lang-btn" title="English">EN</a>
+    <a href="2026-12-07-rfm-segmentation-clv-ecommerce-ua.html" class="lang-btn active" aria-current="page" title="Українська">UA</a>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <div class="article-hero-placeholder"><i class="bi bi-people"></i></div>
+</div>
+
+<main class="article-wrapper">
+
+  <div class="article-meta">
+    <span class="tag">RFM-аналіз</span>
+    <span class="tag tag-secondary">Аналітика клієнтів</span>
+    <span class="tag tag-secondary">SQL</span>
+    <span class="meta-date"><i class="bi bi-calendar3"></i> <time datetime="2026-12-07">2026-12-07</time></span>
+    <span class="meta-read"><i class="bi bi-clock"></i> 11 хв</span>
+  </div>
+
+  <h1 class="article-title">RFM-сегментація та пожиттєва цінність клієнта в e-commerce 2026: SQL-рецепти, що показують, кого повертати</h1>
+  <p class="article-subtitle">У кожному інтернет-магазині є кілька клієнтів, які тихо тримають бізнес на плаву, і багато тих, хто купив раз і зник. RFM-аналіз знаходить їх за допомогою лише таблиці замовлень: як нещодавно клієнт купував, як часто і на яку суму. Цей гід будує RFM-сегменти у звичайному SQL на змодельованому магазині, показує непомітну пастку оцінювання, яка мовчки псує багато туторіалів, і перетворює сегменти на конкретні дії та оцінку пожиттєвої цінності.</p>
+
+  <div class="author-block">
+    <div class="author-avatar"><img src="../assets/img/profile-img.webp" alt="Ісаченко Андрій"></div>
+    <div class="author-info">
+      <div class="author-name">Ісаченко Андрій</div>
+      <div class="author-role">Аналітик даних · Відкритий до роботи</div>
+    </div>
+    <div class="author-links">
+      <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>
+      <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener"><i class="bi bi-github"></i></a>
+      <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener"><i class="bi bi-telegram"></i></a>
+    </div>
+  </div>
+
+  <div class="tip-box takeaways"><strong>Головне коротко</strong><ul><li><strong>RFM</strong> оцінює кожного клієнта за <strong>R</strong>ecency (днів від останнього замовлення), <strong>F</strong>requency (кількість замовлень) і <strong>M</strong>onetary (загальні витрати). Потрібна лише таблиця замовлень.</li><li>Оцінюйте R і F за <strong>бізнес-порогами</strong>, а M — квінтилями. <strong>Не застосовуйте <code>NTILE</code> до стовпців із купою однакових значень</strong>: у тестових даних він дав клієнтам з одним замовленням три різні оцінки частоти.</li><li>У змодельованому магазині <strong>клієнти «At risk» становили 16,8% клієнтів, але мали 33,4% виручки</strong>, а Champions — 5,3% клієнтів і 18,6% виручки: сегментація показує, де гроші під загрозою.</li><li>Для рішень сьогодні користуйтесь <strong>історичним CLV</strong> (вартість замовлення × замовлень на рік × маржа × очікуваний термін життя), а ймовірнісні моделі на кшталт BG/NBD — коли повторних покупок достатньо.</li><li>Сегмент без <strong>дії, відповідального та вимірювання</strong> — лише мітка.</li></ul></div>
+
+  <div class="toc">
+    <h4>📋 Зміст</h4>
+    <ol>
+      <li><a href="#what">Що таке RFM і чому він досі працює</a></li>
+      <li><a href="#data">Сценарій і дані</a></li>
+      <li><a href="#sql">Будуємо RFM у SQL</a></li>
+      <li><a href="#results">Що показують сегменти</a></li>
+      <li><a href="#trap">Пастка NTILE з однаковими значеннями</a></li>
+      <li><a href="#actions">Від сегментів до дій</a></li>
+      <li><a href="#clv">Пожиттєва цінність клієнта: від простої до прогнозної</a></li>
+      <li><a href="#pitfalls">Пастки та приватність</a></li>
+      <li><a href="#faq">Поширені запитання</a></li>
+      <li><a href="#related">Читайте також</a></li>
+    </ol>
+  </div>
+
+  <article class="article-content">
+
+
+  <h2 id="what">Що таке RFM і чому він досі працює</h2>
+  <p><strong>RFM-аналіз</strong> — метод сегментації клієнтів, що оцінює кожного за трьома поведінковими ознаками з історії транзакцій: <strong>Recency</strong> (як давно була остання покупка), <strong>Frequency</strong> (скільки покупок) і <strong>Monetary value</strong> (скільки витрачено). Він лишається популярним, бо прозорий, не потребує машинного навчання й дає сегменти, з якими маркетинг і категорійні команди можуть працювати одразу — тому він природно доповнює категорійну аналітику зі статей про <a href="2026-10-14-demand-forecasting-for-analysts-ua.html">прогнозування попиту</a> та <a href="2026-09-13-abc-analysis-inventory-optimization-ua.html">ABC-XYZ</a>: вони класифікують <em>товари</em>, а RFM класифікує <em>клієнтів</em>.</p>
+
+  <h2 id="data">Сценарій і дані</h2>
+  <p>Щоб приклад був чесним і відтворюваним, дані змодельовані: інтернет-магазин із 5 000 клієнтів, спостереження з січня 2025 до 30 листопада 2026 (дата зрізу — 1 грудня 2026). У кожного клієнта своя частота покупок, типова вартість замовлення та «термін життя», після якого він затихає — тож у даних є активні лояльні клієнти, одноразові покупці й клієнти, що відпали. Цей скрипт генерує файл (13 448 замовлень, загальна виручка близько 574 000):</p>
+  <pre><code>import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+N = 5000                                              # клієнти
+start, snapshot = pd.Timestamp(&quot;2025-01-01&quot;), pd.Timestamp(&quot;2026-12-01&quot;)
+days = (snapshot - start).days                        # вікно спостереження
+
+rows = []
+for cid in range(1, N + 1):
+    first = int(rng.integers(0, days))                # день першої покупки
+    rate = rng.gamma(shape=0.8, scale=0.012)          # покупок на день, поки клієнт «активний»
+    lifetime = rng.exponential(250)                   # днів до того, як клієнт «затихає»
+    aov = rng.lognormal(mean=3.6, sigma=0.5)          # типова вартість замовлення
+    t = first
+    while t &lt; min(days, first + lifetime):
+        rows.append((cid, start + pd.Timedelta(days=t), round(float(aov * rng.lognormal(0, 0.3)), 2)))
+        t += max(1, int(rng.exponential(1 / max(rate, 1e-4))))     # проміжок до наступного замовлення
+
+orders = pd.DataFrame(rows, columns=[&quot;customer_id&quot;, &quot;order_date&quot;, &quot;amount&quot;]).sort_values([&quot;order_date&quot;, &quot;customer_id&quot;])
+orders.insert(0, &quot;order_id&quot;, range(1, len(orders) + 1))
+orders.to_csv(&quot;orders.csv&quot;, index=False)
+print(len(orders), &quot;orders,&quot;, orders.customer_id.nunique(), &quot;customers&quot;)</code></pre>
+  <p>Завантажте його в PostgreSQL (той самий SQL працює й у DuckDB):</p>
+  <pre><code>CREATE TABLE orders (order_id INT, customer_id INT, order_date DATE, amount NUMERIC(10,2));
+\copy orders FROM &#x27;orders.csv&#x27; WITH (FORMAT csv, HEADER true)</code></pre>
+
+  <h2 id="sql">Будуємо RFM у SQL</h2>
+  <p>Запит обчислює три сирі показники на клієнта, оцінює їх від 1 до 5 і призначає сегмент. <strong>Для давності та частоти використано фіксовані пороги</strong>, які бізнес може пояснити («замовляв протягом останніх 30 днів», «вісім і більше замовлень»); для грошової цінності — квінтилі, бо це неперервна величина, із <code>customer_id</code> як розв'язувачем нічиїх, щоб результат був детермінованим.</p>
+  <pre><code>-- rfm.sql: один рядок на клієнта зі шкалами R, F, M та сегментом (дата зрізу = 2026-12-01)
+DROP TABLE IF EXISTS rfm;
+CREATE TABLE rfm AS
+WITH base AS (
+    SELECT customer_id,
+           DATE &#x27;2026-12-01&#x27; - MAX(order_date) AS recency_days,   -- днів від останнього замовлення
+           COUNT(*)                            AS frequency,      -- кількість замовлень
+           SUM(amount)                         AS monetary        -- загальні витрати
+    FROM orders
+    WHERE order_date &lt; DATE &#x27;2026-12-01&#x27; AND amount &gt; 0
+    GROUP BY customer_id
+), scored AS (
+    SELECT b.*,
+           CASE WHEN recency_days &lt;= 30  THEN 5 WHEN recency_days &lt;= 60  THEN 4
+                WHEN recency_days &lt;= 120 THEN 3 WHEN recency_days &lt;= 240 THEN 2 ELSE 1 END AS r,
+           CASE WHEN frequency &gt;= 8 THEN 5 WHEN frequency &gt;= 5 THEN 4
+                WHEN frequency &gt;= 3 THEN 3 WHEN frequency = 2  THEN 2 ELSE 1 END           AS f,
+           NTILE(5) OVER (ORDER BY monetary, customer_id)                                  AS m
+    FROM base b
+)
+SELECT *,
+       CASE WHEN r &gt;= 4 AND f &gt;= 4 THEN &#x27;Champions&#x27;
+            WHEN r &gt;= 3 AND f &gt;= 3 THEN &#x27;Loyal&#x27;
+            WHEN r &gt;= 4 AND f = 1  THEN &#x27;New&#x27;
+            WHEN r &lt;= 2 AND f &gt;= 3 THEN &#x27;At risk&#x27;
+            WHEN r &lt;= 2            THEN &#x27;Hibernating&#x27;
+            ELSE &#x27;Needs attention&#x27; END AS segment
+FROM scored;</code></pre>
+  <p>Підсумковий запит показує розмір кожного сегмента та частку виручки, яку він дає:</p>
+  <pre><code>-- rfm_summary.sql: наскільки великий кожен сегмент і яку частку виручки він дає?
+SELECT segment,
+       COUNT(*)                                                       AS customers,
+       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1)             AS pct_customers,
+       ROUND(SUM(monetary))                                           AS revenue,
+       ROUND(100.0 * SUM(monetary) / SUM(SUM(monetary)) OVER (), 1)   AS pct_revenue,
+       ROUND(AVG(monetary), 1)                                        AS avg_revenue_per_customer
+FROM rfm
+GROUP BY segment
+ORDER BY revenue DESC;</code></pre>
+
+  <h2 id="results">Що показують сегменти</h2>
+  <p>На змодельованому магазині PostgreSQL 16 і DuckDB повернули однакові оцінки для кожного клієнта та такий підсумок:</p>
+  <table>
+    <tr><th>Сегмент</th><th>Клієнтів</th><th>% клієнтів</th><th>Виручка</th><th>% виручки</th><th>Середня виручка на клієнта</th></tr>
+    <tr><td>At risk</td><td>842</td><td>16,8%</td><td>191 939</td><td>33,4%</td><td>228,0</td></tr>
+    <tr><td>Hibernating</td><td>2 591</td><td>51,8%</td><td>139 147</td><td>24,2%</td><td>53,7</td></tr>
+    <tr><td>Champions</td><td>266</td><td>5,3%</td><td>106 556</td><td>18,6%</td><td>400,6</td></tr>
+    <tr><td>Loyal</td><td>395</td><td>7,9%</td><td>82 716</td><td>14,4%</td><td>209,4</td></tr>
+    <tr><td>Needs attention</td><td>576</td><td>11,5%</td><td>38 169</td><td>6,7%</td><td>66,3</td></tr>
+    <tr><td>New</td><td>330</td><td>6,6%</td><td>15 424</td><td>2,7%</td><td>46,7</td></tr>
+  </table>
+  <p>Видно два висновки, і обидва типові для реальних магазинів. По-перше, <strong>група «At risk» — найбільший пул виручки</strong>: клієнти, які раніше купували часто (три й більше замовлень), але не замовляли понад 120 днів, дають третину всієї виручки. По-друге, <strong>понад половина клієнтської бази «спить»</strong> і дає менш ніж чверть виручки — дорога аудиторія для маркетингу. З 842 клієнтів «At risk» 733 входять у два верхні квінтилі витрат (M ≥ 4), що дає кампанії повернення чіткий список пріоритетів.</p>
+
+  <h2 id="trap">Пастка NTILE з однаковими значеннями</h2>
+  <p>У багатьох туторіалах з RFM усі три виміри оцінюють через <code>NTILE(5)</code>. Для неперервних значень це працює, але частота повна однакових значень: у цьому магазині 2 552 із 5 000 клієнтів зробили рівно одне замовлення. <code>NTILE</code> мусить розбити рядки на групи рівного розміру, тож розрізає блок однакових значень <em>навпіл</em>:</p>
+  <pre><code>-- пастка: клієнти з ОДНАКОВОЮ частотою отримують РІЗНІ оцінки NTILE
+WITH base AS (SELECT customer_id, COUNT(*) AS frequency FROM orders GROUP BY customer_id),
+scored AS (SELECT frequency, NTILE(5) OVER (ORDER BY frequency) AS f_ntile FROM base)
+SELECT f_ntile AS ntile_score, COUNT(*) AS customers_with_1_order
+FROM scored WHERE frequency = 1
+GROUP BY 1 ORDER BY 1;</code></pre>
+  <table>
+    <tr><th>Оцінка NTILE</th><th>Клієнтів з рівно 1 замовленням</th></tr>
+    <tr><td>1</td><td>1 000</td></tr>
+    <tr><td>2</td><td>1 000</td></tr>
+    <tr><td>3</td><td>552</td></tr>
+  </table>
+  <div class="warn-box">⚠️ Клієнти з ідентичною поведінкою отримали три різні оцінки частоти, а те, хто в який кошик потрапив, залежить від фізичного порядку рядків. Сегменти, побудовані на таких оцінках, частково довільні. Для стовпців із багатьма однаковими значеннями використовуйте явні пороги, а коли застосовуєте <code>NTILE</code>, додавайте розв'язувач нічиїх (наприклад, <code>customer_id</code>).</div>
+
+  <h2 id="actions">Від сегментів до дій</h2>
+  <table>
+    <tr><th>Сегмент</th><th>Правило</th><th>Типова дія</th></tr>
+    <tr><td>Champions</td><td>R ≥ 4 і F ≥ 4</td><td>Винагороджувати й залучати: ранній доступ, рекомендації, відгуки. Знижки рідко потрібні.</td></tr>
+    <tr><td>Loyal</td><td>R ≥ 3 і F ≥ 3</td><td>Крос-продаж і програма лояльності; підштовхувати до Champions.</td></tr>
+    <tr><td>New</td><td>R ≥ 4 і F = 1</td><td>Онбординг і стимул до другої покупки — найважливіша конверсія в воронці.</td></tr>
+    <tr><td>At risk</td><td>R ≤ 2 і F ≥ 3</td><td>Персональна пропозиція для повернення; починайте з M ≥ 4.</td></tr>
+    <tr><td>Hibernating</td><td>R ≤ 2 (і F ≤ 2)</td><td>Недорога реактивація або виведення зі списку; без великих витрат.</td></tr>
+    <tr><td>Needs attention</td><td>Усе інше</td><td>Легкі нагадування; перерахувати наступного місяця.</td></tr>
+  </table>
+  <p>Сприймайте правила як відправну точку. Переглядайте розміри сегментів щомісяця, перевіряйте дії на контрольній групі й підлаштовуйте пороги під ваш цикл покупок: магазин матраців і магазин кави потребують зовсім різних вікон давності.</p>
+
+  <h2 id="clv">Пожиттєва цінність клієнта: від простої до прогнозної</h2>
+  <p><strong>Пожиттєва цінність клієнта (CLV)</strong> оцінює сумарний прибуток, який клієнт принесе за час співпраці. Прозора стартова формула:</p>
+  <p style="text-align:center;"><strong>CLV = середня вартість замовлення × замовлень на рік × валова маржа × очікуваний термін життя (роки)</strong></p>
+  <p>Наприклад, для середньої вартості замовлення 42,68 у змодельованому магазині, двох замовлень на рік, <em>припущеної</em> маржі 30% і двох років життя CLV становить близько 42,68 × 2 × 0,30 × 2 ≈ 51. Маржу й термін життя треба замінити власними даними, а CLV рахувати <em>по сегментах</em>, а не одним середнім.</p>
+  <p>Коли повторних покупок достатньо, ймовірнісні моделі «купує, доки не помре» (BG/NBD для частоти покупок і відпадіння, Gamma-Gamma для вартості замовлення) прогнозують майбутні покупки кожного клієнта. Початкова бібліотека Python <code>lifetimes</code> перебуває в режимі підтримки; <a href="https://www.pymc-marketing.io/" target="_blank" rel="noopener">PyMC-Marketing</a> — її активно розвинений байєсівський наступник. Починайте з простої формули й переходьте до прогнозних моделей лише тоді, коли рішення виправдовують додаткову складність.</p>
+
+  <h2 id="pitfalls">Пастки та приватність</h2>
+  <ul>
+    <li><strong>Фіксуйте дату зрізу</strong> у запиті (як вище), щоб результат був відтворюваним; <code>CURRENT_DATE</code> змінюється щодня.</li>
+    <li><strong>Виключайте скасування й повернення</strong> перед обчисленням частоти та грошової цінності й вирішіть, як трактувати відшкодування.</li>
+    <li><strong>Гостьові замовлення ховають клієнтів.</strong> Якщо одна людина зустрічається під кількома email, частоту занижено; спершу очистьте ідентифікатори (див. <a href="2026-11-18-sql-data-cleaning-pipeline-ua.html">SQL-конвеєр очищення</a>).</li>
+    <li><strong>Враховуйте цикл покупки.</strong> Рідкісні категорії спотворюють давність; рахуйте RFM по категоріях, де поведінка відрізняється.</li>
+    <li><strong>Обережно з персональними даними.</strong> Для аналізу використовуйте псевдонімізовані ідентифікатори клієнтів, зберігайте контактні дані окремо й переконайтесь, що маєте правову підставу для маркетингових повідомлень (наприклад, за GDPR) — діють правила зі <a href="2026-09-06-data-governance-ai-era-ua.html">статті про управління даними</a>.</li>
+  </ul>
+  <div class="highlight-box"><p>Сенс RFM не в назвах сегментів, а в розстановці пріоритетів: він підказує невеликій команді, кому приділити увагу першим і чого вартує ця увага. Щомісячний перезапуск одного SQL-скрипта з коротким списком дій на сегмент часто цінніший за складну модель, за якою ніхто не діє.</p></div>
+
+
+  <h2 id="faq">Поширені запитання</h2>
+  <h3>Що таке RFM-аналіз?</h3>
+  <p>RFM-аналіз сегментує клієнтів за Recency (днів від останньої покупки), Frequency (кількістю покупок) і Monetary value (загальними витратами), використовуючи лише історію транзакцій. Кожен вимір оцінюється, зазвичай від 1 до 5, а їхня комбінація визначає сегменти на кшталт Champions чи At risk.</p>
+  <h3>Що краще для RFM-оцінок — квінтилі чи пороги?</h3>
+  <p>Квінтилі — для неперервних показників на кшталт грошової цінності, а бізнес-пороги — для показників із багатьма однаковими значеннями, як-от частота. Квінтилі на однакових значеннях розбивають ідентичних клієнтів на різні оцінки.</p>
+  <h3>Скільки RFM-сегментів створювати?</h3>
+  <p>Почніть із п'яти-шести сегментів, кожен з яких має іншу дію. Більше сегментів виглядає точнішим, але складніше діяти й вимірювати.</p>
+  <h3>Яка хороша формула пожиттєвої цінності клієнта для невеликого магазину?</h3>
+  <p>Проста: середня вартість замовлення × замовлень на рік × валова маржа × очікуваний термін життя в роках, по сегментах. Замініть припущення про маржу й термін життя власними даними та розгляньте прогнозні моделі, як-от BG/NBD, коли повторних покупок достатньо.</p>
+
+  <h2 id="related">Читайте також</h2>
+  <ul class="related"><li><a href="2026-09-13-abc-analysis-inventory-optimization-ua.html">ABC-аналіз та оптимізація запасів для категорійного менеджера 2026</a></li><li><a href="2026-11-18-sql-data-cleaning-pipeline-ua.html">Очищення даних у SQL 2026: відтворюваний конвеєр від сирого CSV до чистого датасету та звіту про аномалії</a></li><li><a href="2026-10-21-data-storytelling-dashboard-design-ua.html">Сторітелінг даних і дизайн дашбордів 2026: від графіків до рішень</a></li></ul>
+
+  </article>
+
+  <div class="article-tags">
+    <span>Теги:</span>
+    <a href="index-ua.html">RFM-аналіз</a>
+    <a href="index-ua.html">Сегментація клієнтів</a>
+    <a href="index-ua.html">CLV</a>
+    <a href="index-ua.html">SQL</a>
+    <a href="index-ua.html">E-commerce</a>
+  </div>
+
+  <nav class="article-nav">
+    <a href="index-ua.html" class="prev">
+      <span class="nav-label"><i class="bi bi-arrow-left"></i> Всі статті</span>
+      <span class="nav-title">Повернутись до статей</span>
+    </a>
+    <a href="2026-11-28-duckdb-parquet-laptop-analytics-ua.html" class="next">
+      <span class="nav-label">Попередня <i class="bi bi-arrow-right"></i></span>
+      <span class="nav-title">DuckDB і Parquet на скромному ноутбуці</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="article-footer">
+  <div class="footer-social">
+    <a href="https://www.linkedin.com/in/isachenko-andrii/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+    <a href="https://github.com/isachenko-andrii"           target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+    <a href="https://t.me/isachenko_andrii"                       target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+    <a href="mailto:andrii.isachenko@gmail.com" target="_blank"><i class="bi bi-envelope"></i></a>
+  </div>
+  <div class="footer-copy">
+    <span>Copyright <a href="https://isachenko-andrii.github.io/index-ua.html">Ісаченко Андрій</a> All Rights Reserved</span><br>
+    <span>Designed by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span>
+  </div>
+  <div class="back-to-main">
+    <a href="../index-ua.html"><i class="bi bi-house"></i> На головну сторінку</a>
+  </div>
+</footer>
+
+<a href="#" id="scrollTopBtn" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+<script>
+(function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(!b)return;
+  window.addEventListener('scroll',function(){b.classList.toggle('visible',window.pageYOffset>320);},{passive:true});
+  b.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>
