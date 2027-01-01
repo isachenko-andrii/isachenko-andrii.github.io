@@ -530,5 +530,71 @@
     <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics-ua.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-11-28-duckdb-parquet-laptop-analytics.html"/>
   </url>
+
+   <!-- Стаття 22 EN -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html"/>
+  </url>
+
+  <!-- Стаття 22 UA -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-07-rfm-segmentation-clv-ecommerce.html"/>
+  </url>
+
+  <!-- Стаття 23 EN -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html"/>
+  </url>
+
+    <!-- Стаття 23 UA -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-19-anomaly-detection-business-metrics.html"/>
+  </url>
+
+  <!-- Стаття 24 EN -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review.html"/>
+  </url>
+
+  <!-- Стаття 24 UA -->
+  <url>
+    <loc>https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review-ua.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review.html"/>
+    <xhtml:link rel="alternate" hreflang="uk"        href="https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review-ua.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://isachenko-andrii.github.io/articles/2026-12-26-ai-analyst-pay-junior-demand-2026-review.html"/>
+  </url>
   
 </urlset>
